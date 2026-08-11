@@ -195,6 +195,20 @@ vp run deploy
 
 ---
 
+## Deploying with Docker (self-hosted)
+
+Prefer to run KitBuild on your own server instead of Cloudflare Workers? The Docker image builds the app for a **Bun runtime** and serves it as a regular HTTP server with a local SQLite database and on-disk image storage.
+
+```bash
+cp .env.example .env        # then set DATABASE_MODE=local, TURSO_DATABASE_URL=file:/app/data/kitbuild.sqlite
+vp run docker:up            # build + start (migrations run automatically)
+# → open http://localhost:3000
+```
+
+Full instructions — including the production setup, environment reference, persistence, and backups — are in [docs/docker.md](docs/docker.md).
+
+---
+
 ## Attribution
 
 - Original research and algorithms: Tsukasa Hirashima and colleagues

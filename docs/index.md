@@ -77,3 +77,4 @@ Retention Decay  = (Immediate - Delayed) / Immediate × 100%
 | [Student Guide](student-guide.md)     | Full student flow: signup, assignments, forms, kit-build, profile          |
 | [Teacher Guide](teacher-guide.md)     | Full teacher flow: dashboard, topics, assignments, forms, users, analytics |
 | [Methodology](methodology.md)         | Scoring formulas, Bloom's taxonomy, TAM, retention decay                   |
+| [Docker Deployment](docker.md)        | Self-hosted deployment with Docker + Bun, backups, environment reference   |

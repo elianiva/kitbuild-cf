@@ -32,6 +32,9 @@
 		"deploy:check": "vp run typecheck && vp run lint && vp run test",
 		"deploy": "vp run deploy:check && wrangler deploy",
 		"deploy:staging": "vp run deploy:check && wrangler deploy --env staging",
+		"docker:build": "docker compose build",
+		"docker:up": "docker compose up -d --build",
+		"docker:down": "docker compose down",
 		"ui": "vpx shadcn@canary",
 		"effect:prepare": "effect-language-service patch",
 		"prepare": "vp config"

@@ -18,8 +18,12 @@ const SqlRemote = Layer.unwrapEffect(
 const SqlLocal = Layer.unwrapEffect(
 	Effect.gen(function* () {
 		const databaseUrl = yield* Config.string("TURSO_DATABASE_URL");
-		const dbPath = databaseUrl.startsWith("file:") ? databaseUrl.slice(5) : databaseUrl;
-		return LibsqlClient.layer({ url: dbPath });
+		// @libsql/client requires a scheme on the URL. Accept both `file:...`
+		// and bare paths (normalized to `file:` URLs).
+		const url = /^[A-Za-z][A-Za-z.+-]*:/.test(databaseUrl)
+			? databaseUrl
+			: `file:${databaseUrl}`;
+		return LibsqlClient.layer({ url });
 	}).pipe(Effect.withConfigProvider(ConfigProvider.fromEnv())),
 );
 
