@@ -48,8 +48,8 @@ function ProfilePage() {
 			motivation: me?.motivation ?? null,
 		},
 		validators: {
-			onChange: Schema.standardSchemaV1(ProfileSchema),
-			onSubmit: Schema.standardSchemaV1(ProfileSchema),
+			onChange: Schema.toStandardSchemaV1(ProfileSchema),
+			onSubmit: Schema.toStandardSchemaV1(ProfileSchema),
 		},
 		onSubmit: ({ value }) => updateProfile(value),
 	});

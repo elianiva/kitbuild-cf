@@ -37,7 +37,7 @@ import {
 } from "./analytics-service.shared";
 
 export type LearnerMapResult = Awaited<
-	Effect.Effect.Success<ReturnType<typeof getLearnerMapForAnalytics>>
+	Effect.Success<ReturnType<typeof getLearnerMapForAnalytics>>
 >;
 
 export const getTeacherAssignments = Effect.fn("getTeacherAssignments")(function* (userId: string) {
@@ -205,7 +205,7 @@ export const getAnalyticsForAssignment = Effect.fn("getAnalyticsForAssignment")(
 			const answers = yield* safeParseJson(
 				response.answers,
 				{},
-				Schema.Record({ key: Schema.String, value: Schema.Unknown }),
+				Schema.Record(Schema.String, Schema.Unknown),
 			);
 			let correct = 0;
 			let total = 0;
@@ -254,7 +254,7 @@ export const getAnalyticsForAssignment = Effect.fn("getAnalyticsForAssignment")(
 					totalGoalPropositions = parsed.totalGoalPropositions ?? 0;
 				}
 
-				return yield* Schema.encode(LearnerAnalyticsSchema)({
+				return yield* Schema.encodeEffect(LearnerAnalyticsSchema)({
 					userId: lm.userId,
 					userName: lm.userName,
 					userEmail: lm.userEmail,
@@ -319,7 +319,7 @@ export const getAnalyticsForAssignment = Effect.fn("getAnalyticsForAssignment")(
 			title: goalMap.title,
 			nodes: parsedGoalMapNodes,
 			edges: parsedGoalMapEdges,
-			direction: yield* Schema.encode(GoalMapDirectionSchema)(goalMap.direction),
+			direction: yield* Schema.encodeEffect(GoalMapDirectionSchema)(goalMap.direction),
 		},
 		learners: finalLearners,
 		summary,
@@ -409,7 +409,7 @@ export const getLearnerMapForAnalytics = Effect.fn("getLearnerMapForAnalytics")(
 			title: goalMap.title,
 			nodes: parsedGoalMapNodes,
 			edges: parsedGoalMapEdges,
-			direction: yield* Schema.encode(GoalMapDirectionSchema)(goalMap.direction),
+			direction: yield* Schema.encodeEffect(GoalMapDirectionSchema)(goalMap.direction),
 		},
 		diagnosis,
 		edgeClassifications,
@@ -431,7 +431,7 @@ export const getMultipleLearnerMaps = Effect.fn("getMultipleLearnerMaps")(functi
 						Effect.annotateLogs({ learnerMapId: id }),
 					),
 				),
-				Effect.catchAll(() => Effect.succeed(null)),
+				Effect.catch(() => Effect.succeed(null)),
 			),
 		),
 		{ concurrency: 10 },
@@ -466,7 +466,7 @@ export const getLearnerSummaryText = Effect.fn("getLearnerSummaryText")(function
 		});
 	}
 
-	return yield* Schema.encode(LearnerSummaryTextSchema)({
+	return yield* Schema.encodeEffect(LearnerSummaryTextSchema)({
 		learnerMapId: learnerMap.learnerMapId,
 		learnerId: learnerMap.learnerId,
 		learnerName: learnerMap.learnerName,

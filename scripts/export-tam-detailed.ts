@@ -45,7 +45,6 @@ async function main() {
 
 	for (const r of responses.rows) {
 		const answers = JSON.parse(r.answers as string);
-		const email = userMap.get(r.user_id as string) || r.user_id;
 
 		// Per-item
 		for (const id of qIds) {
@@ -114,7 +113,6 @@ async function main() {
 	console.log(`\n=== FEEDBACK RESPONSES (${fbResponses.rows.length}) ===`);
 
 	const fbQIds = fbQuestions.rows.map((r: any) => r.id);
-	const fbQTexts = fbQuestions.rows.map((r: any) => r.question_text);
 
 	for (const r of fbResponses.rows) {
 		const answers = JSON.parse(r.answers as string);

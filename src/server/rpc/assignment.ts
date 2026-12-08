@@ -31,7 +31,7 @@ import {
 
 export const createAssignmentRpc = createServerFn({ method: "POST" })
 	.middleware([requireRoleMiddleware("teacher", "admin")])
-	.inputValidator((raw) => Schema.decodeUnknownSync(CreateAssignmentInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(CreateAssignmentInput)(raw))
 	.handler(({ data, context }) =>
 		AppRuntime.runPromise(
 			createAssignment(context.user.id, data).pipe(
@@ -41,10 +41,10 @@ export const createAssignmentRpc = createServerFn({ method: "POST" })
 				Effect.catchTags({
 					GoalMapNotFoundError: () => Rpc.notFound("Goal map"),
 				}),
-				Effect.catchAll(logAndReturnError("createAssignment")),
-				Effect.catchAllDefect(logAndReturnDefect("createAssignment")),
+				Effect.catch(logAndReturnError("createAssignment")),
+				Effect.catchDefect(logAndReturnDefect("createAssignment")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
@@ -57,17 +57,17 @@ export const listTeacherAssignmentsRpc = createServerFn()
 				Effect.map(Rpc.ok),
 				Effect.withSpan("listTeacherAssignments"),
 				Effect.tapError(logRpcError("listTeacherAssignments")),
-				Effect.catchAll(logAndReturnError("listTeacherAssignments")),
-				Effect.catchAllDefect(logAndReturnDefect("listTeacherAssignments")),
+				Effect.catch(logAndReturnError("listTeacherAssignments")),
+				Effect.catchDefect(logAndReturnDefect("listTeacherAssignments")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const deleteAssignmentRpc = createServerFn({ method: "POST" })
 	.middleware([requireRoleMiddleware("teacher", "admin")])
-	.inputValidator((raw) => Schema.decodeUnknownSync(DeleteAssignmentInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(DeleteAssignmentInput)(raw))
 	.handler(({ data, context }) =>
 		AppRuntime.runPromise(
 			deleteAssignment(context.user.id, data).pipe(
@@ -77,10 +77,10 @@ export const deleteAssignmentRpc = createServerFn({ method: "POST" })
 				Effect.catchTags({
 					AssignmentNotFoundError: () => Rpc.notFound("Assignment"),
 				}),
-				Effect.catchAll(logAndReturnError("deleteAssignment")),
-				Effect.catchAllDefect(logAndReturnDefect("deleteAssignment")),
+				Effect.catch(logAndReturnError("deleteAssignment")),
+				Effect.catchDefect(logAndReturnDefect("deleteAssignment")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
@@ -93,10 +93,10 @@ export const getAvailableCohortsRpc = createServerFn()
 				Effect.map(Rpc.ok),
 				Effect.withSpan("getAvailableCohorts"),
 				Effect.tapError(logRpcError("getAvailableCohorts")),
-				Effect.catchAll(logAndReturnError("getAvailableCohorts")),
-				Effect.catchAllDefect(logAndReturnDefect("getAvailableCohorts")),
+				Effect.catch(logAndReturnError("getAvailableCohorts")),
+				Effect.catchDefect(logAndReturnDefect("getAvailableCohorts")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
@@ -109,10 +109,10 @@ export const getAvailableUsersRpc = createServerFn()
 				Effect.map(Rpc.ok),
 				Effect.withSpan("getAvailableUsers"),
 				Effect.tapError(logRpcError("getAvailableUsers")),
-				Effect.catchAll(logAndReturnError("getAvailableUsers")),
-				Effect.catchAllDefect(logAndReturnDefect("getAvailableUsers")),
+				Effect.catch(logAndReturnError("getAvailableUsers")),
+				Effect.catchDefect(logAndReturnDefect("getAvailableUsers")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
@@ -125,36 +125,34 @@ export const getTeacherGoalMapsRpc = createServerFn()
 				Effect.map(Rpc.ok),
 				Effect.withSpan("getTeacherGoalMaps"),
 				Effect.tapError(logRpcError("getTeacherGoalMaps")),
-				Effect.catchAll(logAndReturnError("getTeacherGoalMaps")),
-				Effect.catchAllDefect(logAndReturnDefect("getTeacherGoalMaps")),
+				Effect.catch(logAndReturnError("getTeacherGoalMaps")),
+				Effect.catchDefect(logAndReturnDefect("getTeacherGoalMaps")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const getAssignmentByPreTestFormIdRpc = createServerFn()
 	.middleware([requireRoleMiddleware("teacher", "admin")])
-	.inputValidator((raw) =>
-		Schema.decodeUnknownSync(Schema.Struct({ formId: Schema.String }))(raw),
-	)
+	.validator((raw) => Schema.decodeUnknownSync(Schema.Struct({ formId: Schema.String }))(raw))
 	.handler(({ data }) =>
 		AppRuntime.runPromise(
 			getAssignmentByPreTestFormId(data.formId).pipe(
 				Effect.map(Rpc.ok),
 				Effect.withSpan("getAssignmentByPreTestFormId"),
 				Effect.tapError(logRpcError("getAssignmentByPreTestFormId")),
-				Effect.catchAll(logAndReturnError("getAssignmentByPreTestFormId")),
-				Effect.catchAllDefect(logAndReturnDefect("getAssignmentByPreTestFormId")),
+				Effect.catch(logAndReturnError("getAssignmentByPreTestFormId")),
+				Effect.catchDefect(logAndReturnDefect("getAssignmentByPreTestFormId")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const getAssignmentByIdRpc = createServerFn()
 	.middleware([requireRoleMiddleware("teacher", "admin")])
-	.inputValidator((raw) =>
+	.validator((raw) =>
 		Schema.decodeUnknownSync(Schema.Struct({ assignmentId: Schema.String }))(raw),
 	)
 	.handler(({ data }) =>
@@ -166,10 +164,10 @@ export const getAssignmentByIdRpc = createServerFn()
 				Effect.catchTags({
 					AssignmentNotFoundError: () => Rpc.notFound("Assignment"),
 				}),
-				Effect.catchAll(logAndReturnError("getAssignmentById")),
-				Effect.catchAllDefect(logAndReturnDefect("getAssignmentById")),
+				Effect.catch(logAndReturnError("getAssignmentById")),
+				Effect.catchDefect(logAndReturnDefect("getAssignmentById")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);

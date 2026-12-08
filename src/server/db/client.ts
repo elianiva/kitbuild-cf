@@ -1,10 +1,11 @@
-import * as SqliteDrizzle from "@effect/sql-drizzle/Sqlite";
 import { LibsqlClient } from "@effect/sql-libsql";
-import { Config, ConfigProvider, Effect, Layer } from "effect";
+import { Config, Effect, Layer } from "effect";
 
 import { ServerConfig } from "@/config";
 
-const SqlRemote = Layer.unwrapEffect(
+import * as SqliteDrizzle from "./effect-drizzle";
+
+const SqlRemote = Layer.unwrap(
 	Effect.gen(function* () {
 		const config = yield* ServerConfig;
 		return LibsqlClient.layer({
@@ -15,27 +16,26 @@ const SqlRemote = Layer.unwrapEffect(
 	}),
 );
 
-const SqlLocal = Layer.unwrapEffect(
+const SqlLocal = Layer.unwrap(
 	Effect.gen(function* () {
-		const databaseUrl = yield* Config.string("TURSO_DATABASE_URL");
+		const databaseUrl = yield* Config.String("TURSO_DATABASE_URL");
 		// @libsql/client requires a scheme on the URL. Accept both `file:...`
 		// and bare paths (normalized to `file:` URLs).
 		const url = /^[A-Za-z][A-Za-z.+-]*:/.test(databaseUrl)
 			? databaseUrl
 			: `file:${databaseUrl}`;
 		return LibsqlClient.layer({ url });
-	}).pipe(Effect.withConfigProvider(ConfigProvider.fromEnv())),
+	}),
 );
 
 const SqlTest = LibsqlClient.layer({
 	url: "file:test.db",
 });
 
-const SqlLive = Layer.unwrapEffect(
+const SqlLive = Layer.unwrap(
 	Effect.gen(function* () {
-		const mode = yield* Config.string("DATABASE_MODE").pipe(
+		const mode = yield* Config.String("DATABASE_MODE").pipe(
 			Effect.orElseSucceed(() => "remote"),
-			Effect.withConfigProvider(ConfigProvider.fromEnv()),
 		);
 		if (mode === "local") {
 			yield* Effect.log("Using local SQLite database");

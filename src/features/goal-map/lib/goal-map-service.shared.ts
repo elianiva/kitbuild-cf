@@ -1,7 +1,7 @@
 import { Data, Schema } from "effect";
 
 import { GoalMapNotFoundError } from "@/lib/errors";
-import { NonEmpty } from "@/lib/validation-schemas";
+import { NonEmpty, optionalDefault, optionalNullable } from "@/lib/validation-schemas";
 
 export const SaveGoalMapOutput = Schema.Struct({
 	errors: Schema.Array(Schema.String),
@@ -20,35 +20,33 @@ export const PositionSchema = Schema.Struct({
 });
 
 export const NodeDataSchema = Schema.Struct({
-	label: Schema.optionalWith(Schema.String, { nullable: true }),
-	propositionType: Schema.optionalWith(Schema.String, { nullable: true }),
-	description: Schema.optionalWith(Schema.String, { nullable: true }),
-	examples: Schema.optionalWith(Schema.Array(Schema.String), {
-		nullable: true,
-	}),
+	label: optionalNullable(Schema.String),
+	propositionType: optionalNullable(Schema.String),
+	description: optionalNullable(Schema.String),
+	examples: optionalNullable(Schema.Array(Schema.String)),
 });
 
 export const EdgeDataSchema = Schema.Struct({
-	label: Schema.optionalWith(Schema.String, { nullable: true }),
-	relationshipType: Schema.optionalWith(Schema.String, { nullable: true }),
+	label: optionalNullable(Schema.String),
+	relationshipType: optionalNullable(Schema.String),
 });
 
 export const NodeSchema = Schema.Struct({
 	id: Schema.String,
-	type: Schema.optionalWith(Schema.String, { nullable: true }),
+	type: optionalNullable(Schema.String),
 	position: PositionSchema,
 	data: NodeDataSchema,
-	width: Schema.optionalWith(Schema.Number, { nullable: true }),
-	height: Schema.optionalWith(Schema.Number, { nullable: true }),
+	width: optionalNullable(Schema.Number),
+	height: optionalNullable(Schema.Number),
 });
 
 export const EdgeSchema = Schema.Struct({
 	id: Schema.String,
 	source: Schema.String,
 	target: Schema.String,
-	type: Schema.optionalWith(Schema.String, { nullable: true }),
-	label: Schema.optionalWith(Schema.String, { nullable: true }),
-	data: Schema.optionalWith(EdgeDataSchema, { nullable: true }),
+	type: optionalNullable(Schema.String),
+	label: optionalNullable(Schema.String),
+	data: optionalNullable(EdgeDataSchema),
 });
 
 export class GoalMapValidationError extends Data.TaggedError("GoalMapValidationError")<{
@@ -72,17 +70,13 @@ export type GetGoalMapInput = typeof GetGoalMapInput.Type;
 export const SaveGoalMapInput = Schema.Struct({
 	goalMapId: NonEmpty("Goal map ID"),
 	title: NonEmpty("Title"),
-	description: Schema.optionalWith(NonEmpty("Description"), {
-		nullable: true,
-	}),
+	description: optionalNullable(NonEmpty("Description")),
 	nodes: Schema.Array(NodeSchema),
 	edges: Schema.Array(EdgeSchema),
-	topicId: Schema.optionalWith(NonEmpty("Topic ID"), { nullable: true }),
-	materialText: Schema.optionalWith(Schema.String, { nullable: true }),
-	materialImages: Schema.optionalWith(Schema.Array(Schema.Any), {
-		nullable: true,
-	}),
-	publish: Schema.optionalWith(Schema.Boolean, { default: () => false }),
+	topicId: optionalNullable(NonEmpty("Topic ID")),
+	materialText: optionalNullable(Schema.String),
+	materialImages: optionalNullable(Schema.Array(Schema.Any)),
+	publish: optionalDefault(Schema.Boolean, () => false),
 });
 
 export type SaveGoalMapInput = typeof SaveGoalMapInput.Type;
@@ -101,7 +95,7 @@ export type GoalMap = {
 };
 
 export const ListGoalMapsByTopicInput = Schema.Struct({
-	topicId: Schema.optionalWith(NonEmpty("Topic ID"), { nullable: true }),
+	topicId: optionalNullable(NonEmpty("Topic ID")),
 });
 
 export type ListGoalMapsByTopicInput = typeof ListGoalMapsByTopicInput.Type;
@@ -125,8 +119,8 @@ export type DeleteGoalMapInput = typeof DeleteGoalMapInput.Type;
 
 export const UpdateMaterialInput = Schema.Struct({
 	goalMapId: NonEmpty("Goal map ID"),
-	materialText: Schema.optionalWith(Schema.String, { nullable: true }),
-	materialImages: Schema.optionalWith(Schema.Array(Schema.Any), { nullable: true }),
+	materialText: optionalNullable(Schema.String),
+	materialImages: optionalNullable(Schema.Array(Schema.Any)),
 });
 
 export type UpdateMaterialInput = typeof UpdateMaterialInput.Type;

@@ -41,7 +41,7 @@ export const getUser = Effect.fn("getUser")((userId: string) =>
 ```typescript
 export const getUserRpc = createServerFn()
 	.middleware([authMiddleware])
-	.inputValidator((raw) => Schema.decodeUnknownSync(UserIdInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(UserIdInput)(raw))
 	.handler(({ data }) =>
 		Effect.gen(function* () {
 			const result = yield* getUser(data.userId);

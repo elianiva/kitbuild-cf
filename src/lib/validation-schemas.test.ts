@@ -11,14 +11,14 @@ import {
 	Password,
 } from "./validation-schemas";
 
-const assertFailure = <A>(schema: Schema.Schema<A>, value: unknown) => {
-	const result = Schema.decodeUnknownEither(schema)(value);
-	expect(result._tag).toBe("Left");
+const assertFailure = <A>(schema: Schema.Codec<A>, value: unknown) => {
+	const result = Schema.decodeUnknownExit(schema)(value);
+	expect(result._tag).toBe("Failure");
 };
 
-const assertSuccess = <A>(schema: Schema.Schema<A>, value: unknown) => {
-	const result = Schema.decodeUnknownEither(schema)(value);
-	expect(result._tag).toBe("Right");
+const assertSuccess = <A>(schema: Schema.Codec<A>, value: unknown) => {
+	const result = Schema.decodeUnknownExit(schema)(value);
+	expect(result._tag).toBe("Success");
 };
 
 describe("Email schema", () => {

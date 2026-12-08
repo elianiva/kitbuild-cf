@@ -3,20 +3,19 @@ import { Effect, Schema } from "effect";
 
 import { GoalMapNotFoundError } from "@/lib/errors";
 import { safeParseJson } from "@/lib/utils";
-import { NonEmpty } from "@/lib/validation-schemas";
+import { NonEmpty, optionalNullable } from "@/lib/validation-schemas";
 import { Database } from "@/server/db/client";
 import { goalMaps, kits } from "@/server/db/schema/app-schema";
 
 /** Permissive schema for kit nodes - allows various node formats */
-const KitNodeSchema = Schema.Record({ key: Schema.String, value: Schema.Any }).pipe(
-	Schema.extend(Schema.Struct({ id: Schema.String })),
-);
+const KitNodeSchema = Schema.StructWithRest(Schema.Struct({ id: Schema.String }), [
+	Schema.Record(Schema.String, Schema.Any),
+]);
 
 /** Permissive schema for kit edges */
-const KitEdgeSchema = Schema.Record({ key: Schema.String, value: Schema.Any }).pipe(
-	Schema.extend(
-		Schema.Struct({ id: Schema.String, source: Schema.String, target: Schema.String }),
-	),
+const KitEdgeSchema = Schema.StructWithRest(
+	Schema.Struct({ id: Schema.String, source: Schema.String, target: Schema.String }),
+	[Schema.Record(Schema.String, Schema.Any)],
 );
 
 export const GetKitInput = Schema.Struct({
@@ -33,9 +32,7 @@ export type GetKitStatusInput = typeof GetKitStatusInput.Type;
 
 export const GenerateKitInput = Schema.Struct({
 	goalMapId: NonEmpty("Goal map ID"),
-	layout: Schema.optionalWith(Schema.Union(Schema.Literal("preset"), Schema.Literal("random")), {
-		nullable: true,
-	}),
+	layout: optionalNullable(Schema.Union([Schema.Literal("preset"), Schema.Literal("random")])),
 });
 
 export type GenerateKitInput = typeof GenerateKitInput.Type;

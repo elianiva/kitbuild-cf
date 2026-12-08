@@ -31,26 +31,24 @@ import {
 
 export const listUsersRpc = createServerFn()
 	.middleware([requireRoleMiddleware("teacher", "admin")])
-	.inputValidator((raw) => Schema.decodeUnknownSync(UserFilterInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(UserFilterInput)(raw))
 	.handler(({ data }) =>
 		AppRuntime.runPromise(
 			listUsers(data).pipe(
 				Effect.map(Rpc.ok),
 				Effect.withSpan("listUsers"),
 				Effect.tapError(logRpcError("listUsers")),
-				Effect.catchAll(logAndReturnError("listUsers")),
-				Effect.catchAllDefect(logAndReturnDefect("listUsers")),
+				Effect.catch(logAndReturnError("listUsers")),
+				Effect.catchDefect(logAndReturnDefect("listUsers")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const getUserByIdRpc = createServerFn()
 	.middleware([requireRoleMiddleware("teacher", "admin")])
-	.inputValidator((raw) =>
-		Schema.decodeUnknownSync(Schema.Struct({ userId: Schema.String }))(raw),
-	)
+	.validator((raw) => Schema.decodeUnknownSync(Schema.Struct({ userId: Schema.String }))(raw))
 	.handler(({ data }) =>
 		AppRuntime.runPromise(
 			getUserById(data.userId).pipe(
@@ -60,17 +58,17 @@ export const getUserByIdRpc = createServerFn()
 				Effect.catchTags({
 					UserNotFoundError: () => Rpc.notFound("User"),
 				}),
-				Effect.catchAll(logAndReturnError("getUserById")),
-				Effect.catchAllDefect(logAndReturnDefect("getUserById")),
+				Effect.catch(logAndReturnError("getUserById")),
+				Effect.catchDefect(logAndReturnDefect("getUserById")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const updateUserRpc = createServerFn({ method: "POST" })
 	.middleware([requireRoleMiddleware("teacher", "admin")])
-	.inputValidator((raw) =>
+	.validator((raw) =>
 		Schema.decodeUnknownSync(
 			Schema.Struct({
 				userId: Schema.String,
@@ -87,17 +85,17 @@ export const updateUserRpc = createServerFn({ method: "POST" })
 				Effect.catchTags({
 					UserNotFoundError: () => Rpc.notFound("User"),
 				}),
-				Effect.catchAll(logAndReturnError("updateUser")),
-				Effect.catchAllDefect(logAndReturnDefect("updateUser")),
+				Effect.catch(logAndReturnError("updateUser")),
+				Effect.catchDefect(logAndReturnDefect("updateUser")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const updateUserRoleRpc = createServerFn({ method: "POST" })
 	.middleware([requireRoleMiddleware("admin")])
-	.inputValidator((raw) => Schema.decodeUnknownSync(UpdateRoleInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(UpdateRoleInput)(raw))
 	.handler(({ data, context }) =>
 		AppRuntime.runPromise(
 			updateUserRole(context.user.id, data).pipe(
@@ -109,17 +107,17 @@ export const updateUserRoleRpc = createServerFn({ method: "POST" })
 					CannotModifySelfError: (e) => Rpc.err(e.message),
 					LastAdminError: (e) => Rpc.err(e.message),
 				}),
-				Effect.catchAll(logAndReturnError("updateUserRole")),
-				Effect.catchAllDefect(logAndReturnDefect("updateUserRole")),
+				Effect.catch(logAndReturnError("updateUserRole")),
+				Effect.catchDefect(logAndReturnDefect("updateUserRole")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const banUserRpc = createServerFn({ method: "POST" })
 	.middleware([requireRoleMiddleware("admin")])
-	.inputValidator((raw) => Schema.decodeUnknownSync(BanUserInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(BanUserInput)(raw))
 	.handler(({ data, context }) =>
 		AppRuntime.runPromise(
 			banUser(context.user.id, data).pipe(
@@ -131,19 +129,17 @@ export const banUserRpc = createServerFn({ method: "POST" })
 					CannotModifySelfError: (e) => Rpc.err(e.message),
 					LastAdminError: (e) => Rpc.err(e.message),
 				}),
-				Effect.catchAll(logAndReturnError("banUser")),
-				Effect.catchAllDefect(logAndReturnDefect("banUser")),
+				Effect.catch(logAndReturnError("banUser")),
+				Effect.catchDefect(logAndReturnDefect("banUser")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const unbanUserRpc = createServerFn({ method: "POST" })
 	.middleware([requireRoleMiddleware("admin")])
-	.inputValidator((raw) =>
-		Schema.decodeUnknownSync(Schema.Struct({ userId: Schema.String }))(raw),
-	)
+	.validator((raw) => Schema.decodeUnknownSync(Schema.Struct({ userId: Schema.String }))(raw))
 	.handler(({ data, context }) =>
 		AppRuntime.runPromise(
 			unbanUser(context.user.id, data.userId).pipe(
@@ -154,19 +150,17 @@ export const unbanUserRpc = createServerFn({ method: "POST" })
 					UserNotFoundError: () => Rpc.notFound("User"),
 					CannotModifySelfError: (e) => Rpc.err(e.message),
 				}),
-				Effect.catchAll(logAndReturnError("unbanUser")),
-				Effect.catchAllDefect(logAndReturnDefect("unbanUser")),
+				Effect.catch(logAndReturnError("unbanUser")),
+				Effect.catchDefect(logAndReturnDefect("unbanUser")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const deleteUserRpc = createServerFn({ method: "POST" })
 	.middleware([requireRoleMiddleware("admin")])
-	.inputValidator((raw) =>
-		Schema.decodeUnknownSync(Schema.Struct({ userId: Schema.String }))(raw),
-	)
+	.validator((raw) => Schema.decodeUnknownSync(Schema.Struct({ userId: Schema.String }))(raw))
 	.handler(({ data, context }) =>
 		AppRuntime.runPromise(
 			deleteUser(context.user.id, data.userId).pipe(
@@ -177,27 +171,27 @@ export const deleteUserRpc = createServerFn({ method: "POST" })
 					UserNotFoundError: () => Rpc.notFound("User"),
 					CannotModifySelfError: (e) => Rpc.err(e.message),
 				}),
-				Effect.catchAll(logAndReturnError("deleteUser")),
-				Effect.catchAllDefect(logAndReturnDefect("deleteUser")),
+				Effect.catch(logAndReturnError("deleteUser")),
+				Effect.catchDefect(logAndReturnDefect("deleteUser")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const bulkAssignCohortRpc = createServerFn({ method: "POST" })
 	.middleware([requireRoleMiddleware("teacher", "admin")])
-	.inputValidator((raw) => Schema.decodeUnknownSync(BulkCohortAssignInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(BulkCohortAssignInput)(raw))
 	.handler(({ data }) =>
 		AppRuntime.runPromise(
 			bulkAssignCohort(data).pipe(
 				Effect.map(Rpc.ok),
 				Effect.withSpan("bulkAssignCohort"),
 				Effect.tapError(logRpcError("bulkAssignCohort")),
-				Effect.catchAll(logAndReturnError("bulkAssignCohort")),
-				Effect.catchAllDefect(logAndReturnDefect("bulkAssignCohort")),
+				Effect.catch(logAndReturnError("bulkAssignCohort")),
+				Effect.catchDefect(logAndReturnDefect("bulkAssignCohort")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);

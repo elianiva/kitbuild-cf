@@ -34,6 +34,7 @@ import {
 	UpdateQuestionInput,
 } from "@/features/form/lib/form-service.shared";
 import { RateLimiter } from "@/lib/rate-limiter";
+import { optionalNullable } from "@/lib/validation-schemas";
 import { requireRoleMiddleware } from "@/middlewares/auth";
 
 import { AppRuntime } from "../app-runtime";
@@ -47,7 +48,7 @@ import {
 
 export const createFormRpc = createServerFn({ method: "POST" })
 	.middleware([requireRoleMiddleware("teacher", "admin")])
-	.inputValidator((raw) => Schema.decodeUnknownSync(CreateFormInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(CreateFormInput)(raw))
 	.handler(({ data, context }) =>
 		AppRuntime.runPromise(
 			createForm(context.user.id, data).pipe(
@@ -58,17 +59,17 @@ export const createFormRpc = createServerFn({ method: "POST" })
 					InvalidReadingMaterialSectionsError: () =>
 						Rpc.err("Invalid reading material range configuration"),
 				}),
-				Effect.catchAll(logAndReturnError("createForm")),
-				Effect.catchAllDefect(logAndReturnDefect("createForm")),
+				Effect.catch(logAndReturnError("createForm")),
+				Effect.catchDefect(logAndReturnDefect("createForm")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const getFormByIdRpc = createServerFn()
 	.middleware([requireRoleMiddleware("teacher", "admin")])
-	.inputValidator((raw) => Schema.decodeUnknownSync(GetFormByIdInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(GetFormByIdInput)(raw))
 	.handler(({ data }) =>
 		AppRuntime.runPromise(
 			getFormById(data.formId).pipe(
@@ -78,10 +79,10 @@ export const getFormByIdRpc = createServerFn()
 				Effect.catchTags({
 					FormNotFoundError: () => Rpc.notFound("Form"),
 				}),
-				Effect.catchAll(logAndReturnError("getFormById")),
-				Effect.catchAllDefect(logAndReturnDefect("getFormById")),
+				Effect.catch(logAndReturnError("getFormById")),
+				Effect.catchDefect(logAndReturnDefect("getFormById")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
@@ -94,10 +95,10 @@ export const listFormsRpc = createServerFn()
 				Effect.map(Rpc.ok),
 				Effect.withSpan("listForms"),
 				Effect.tapError(logRpcError("listForms")),
-				Effect.catchAll(logAndReturnError("listForms")),
-				Effect.catchAllDefect(logAndReturnDefect("listForms")),
+				Effect.catch(logAndReturnError("listForms")),
+				Effect.catchDefect(logAndReturnDefect("listForms")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
@@ -110,10 +111,10 @@ export const getStudentFormsRpc = createServerFn()
 				Effect.map(Rpc.ok),
 				Effect.withSpan("getStudentForms"),
 				Effect.tapError(logRpcError("getStudentForms")),
-				Effect.catchAll(logAndReturnError("getStudentForms")),
-				Effect.catchAllDefect(logAndReturnDefect("getStudentForms")),
+				Effect.catch(logAndReturnError("getStudentForms")),
+				Effect.catchDefect(logAndReturnDefect("getStudentForms")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
@@ -126,7 +127,7 @@ export type GetStudentFormByIdInput = typeof GetStudentFormByIdInput.Type;
 
 export const getStudentFormByIdRpc = createServerFn()
 	.middleware([requireRoleMiddleware("student", "teacher", "admin")])
-	.inputValidator((raw) => Schema.decodeUnknownSync(GetStudentFormByIdInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(GetStudentFormByIdInput)(raw))
 	.handler(({ data, context }) =>
 		AppRuntime.runPromise(
 			getStudentFormById(data.formId, context.user.id).pipe(
@@ -140,17 +141,17 @@ export const getStudentFormByIdRpc = createServerFn()
 							"Form is not accessible. Complete prerequisites or wait for it to be published.",
 						),
 				}),
-				Effect.catchAll(logAndReturnError("getStudentFormById")),
-				Effect.catchAllDefect(logAndReturnDefect("getStudentFormById")),
+				Effect.catch(logAndReturnError("getStudentFormById")),
+				Effect.catchDefect(logAndReturnDefect("getStudentFormById")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const deleteFormRpc = createServerFn({ method: "POST" })
 	.middleware([requireRoleMiddleware("teacher", "admin")])
-	.inputValidator((raw) => Schema.decodeUnknownSync(GetFormByIdInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(GetFormByIdInput)(raw))
 	.handler(({ data }) =>
 		AppRuntime.runPromise(
 			deleteForm(data.formId).pipe(
@@ -160,17 +161,17 @@ export const deleteFormRpc = createServerFn({ method: "POST" })
 				Effect.catchTags({
 					FormNotFoundError: () => Rpc.notFound("Form"),
 				}),
-				Effect.catchAll(logAndReturnError("deleteForm")),
-				Effect.catchAllDefect(logAndReturnDefect("deleteForm")),
+				Effect.catch(logAndReturnError("deleteForm")),
+				Effect.catchDefect(logAndReturnDefect("deleteForm")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const publishFormRpc = createServerFn({ method: "POST" })
 	.middleware([requireRoleMiddleware("teacher", "admin")])
-	.inputValidator((raw) => Schema.decodeUnknownSync(GetFormByIdInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(GetFormByIdInput)(raw))
 	.handler(({ data }) =>
 		AppRuntime.runPromise(
 			publishForm(data.formId).pipe(
@@ -180,17 +181,17 @@ export const publishFormRpc = createServerFn({ method: "POST" })
 				Effect.catchTags({
 					FormNotFoundError: () => Rpc.notFound("Form"),
 				}),
-				Effect.catchAll(logAndReturnError("publishForm")),
-				Effect.catchAllDefect(logAndReturnDefect("publishForm")),
+				Effect.catch(logAndReturnError("publishForm")),
+				Effect.catchDefect(logAndReturnDefect("publishForm")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const unpublishFormRpc = createServerFn({ method: "POST" })
 	.middleware([requireRoleMiddleware("teacher", "admin")])
-	.inputValidator((raw) => Schema.decodeUnknownSync(GetFormByIdInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(GetFormByIdInput)(raw))
 	.handler(({ data }) =>
 		AppRuntime.runPromise(
 			unpublishForm(data.formId).pipe(
@@ -200,17 +201,17 @@ export const unpublishFormRpc = createServerFn({ method: "POST" })
 				Effect.catchTags({
 					FormNotFoundError: () => Rpc.notFound("Form"),
 				}),
-				Effect.catchAll(logAndReturnError("unpublishForm")),
-				Effect.catchAllDefect(logAndReturnDefect("unpublishForm")),
+				Effect.catch(logAndReturnError("unpublishForm")),
+				Effect.catchDefect(logAndReturnDefect("unpublishForm")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const updateFormRpc = createServerFn({ method: "POST" })
 	.middleware([requireRoleMiddleware("teacher", "admin")])
-	.inputValidator((raw) => Schema.decodeUnknownSync(UpdateFormInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(UpdateFormInput)(raw))
 	.handler(({ data }) =>
 		AppRuntime.runPromise(
 			updateForm(data.formId, {
@@ -229,17 +230,17 @@ export const updateFormRpc = createServerFn({ method: "POST" })
 					InvalidReadingMaterialSectionsError: () =>
 						Rpc.err("Invalid reading material range configuration"),
 				}),
-				Effect.catchAll(logAndReturnError("updateForm")),
-				Effect.catchAllDefect(logAndReturnDefect("updateForm")),
+				Effect.catch(logAndReturnError("updateForm")),
+				Effect.catchDefect(logAndReturnDefect("updateForm")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const cloneFormRpc = createServerFn({ method: "POST" })
 	.middleware([requireRoleMiddleware("teacher", "admin")])
-	.inputValidator((raw) => Schema.decodeUnknownSync(CloneFormInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(CloneFormInput)(raw))
 	.handler(({ data, context }) =>
 		AppRuntime.runPromise(
 			cloneForm(data.formId, context.user.id).pipe(
@@ -249,17 +250,17 @@ export const cloneFormRpc = createServerFn({ method: "POST" })
 				Effect.catchTags({
 					FormNotFoundError: () => Rpc.notFound("Form"),
 				}),
-				Effect.catchAll(logAndReturnError("cloneForm")),
-				Effect.catchAllDefect(logAndReturnDefect("cloneForm")),
+				Effect.catch(logAndReturnError("cloneForm")),
+				Effect.catchDefect(logAndReturnDefect("cloneForm")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const getFormResponsesRpc = createServerFn()
 	.middleware([requireRoleMiddleware("teacher", "admin")])
-	.inputValidator((raw) => Schema.decodeUnknownSync(GetFormResponsesInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(GetFormResponsesInput)(raw))
 	.handler(({ data }) =>
 		AppRuntime.runPromise(
 			getFormResponses(data).pipe(
@@ -269,25 +270,25 @@ export const getFormResponsesRpc = createServerFn()
 				Effect.catchTags({
 					FormNotFoundError: () => Rpc.notFound("Form"),
 				}),
-				Effect.catchAll(logAndReturnError("getFormResponses")),
-				Effect.catchAllDefect(logAndReturnDefect("getFormResponses")),
+				Effect.catch(logAndReturnError("getFormResponses")),
+				Effect.catchDefect(logAndReturnDefect("getFormResponses")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const SubmitFormResponseInput = Schema.Struct({
 	formId: Schema.String,
-	answers: Schema.Record({ key: Schema.String, value: Schema.String }),
-	timeSpentSeconds: Schema.optionalWith(Schema.Int, { nullable: true }),
+	answers: Schema.Record(Schema.String, Schema.String),
+	timeSpentSeconds: optionalNullable(Schema.Int),
 });
 
 export type SubmitFormResponseInput = typeof SubmitFormResponseInput.Type;
 
 export const submitFormResponseRpc = createServerFn({ method: "POST" })
 	.middleware([requireRoleMiddleware("student", "teacher", "admin")])
-	.inputValidator((raw) => Schema.decodeUnknownSync(SubmitFormResponseInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(SubmitFormResponseInput)(raw))
 	.handler(({ data, context }) =>
 		AppRuntime.runPromise(
 			Effect.gen(function* () {
@@ -319,17 +320,17 @@ export const submitFormResponseRpc = createServerFn({ method: "POST" })
 					FormAlreadySubmittedError: () =>
 						Rpc.err("You have already submitted this form"),
 				}),
-				Effect.catchAll(logAndReturnError("submitFormResponse")),
-				Effect.catchAllDefect(logAndReturnDefect("submitFormResponse")),
+				Effect.catch(logAndReturnError("submitFormResponse")),
+				Effect.catchDefect(logAndReturnDefect("submitFormResponse")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const reorderQuestionsRpc = createServerFn({ method: "POST" })
 	.middleware([requireRoleMiddleware("teacher", "admin")])
-	.inputValidator((raw) => Schema.decodeUnknownSync(ReorderQuestionsInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(ReorderQuestionsInput)(raw))
 	.handler(({ data }) =>
 		AppRuntime.runPromise(
 			reorderQuestions(data).pipe(
@@ -343,17 +344,17 @@ export const reorderQuestionsRpc = createServerFn({ method: "POST" })
 					InvalidQuestionOrderError: () =>
 						Rpc.err("Invalid question order: question count mismatch or invalid IDs"),
 				}),
-				Effect.catchAll(logAndReturnError("reorderQuestions")),
-				Effect.catchAllDefect(logAndReturnDefect("reorderQuestions")),
+				Effect.catch(logAndReturnError("reorderQuestions")),
+				Effect.catchDefect(logAndReturnDefect("reorderQuestions")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const createQuestionRpc = createServerFn({ method: "POST" })
 	.middleware([requireRoleMiddleware("teacher", "admin")])
-	.inputValidator((raw) => Schema.decodeUnknownSync(CreateQuestionInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(CreateQuestionInput)(raw))
 	.handler(({ data }) =>
 		AppRuntime.runPromise(
 			createQuestion(data).pipe(
@@ -365,17 +366,17 @@ export const createQuestionRpc = createServerFn({ method: "POST" })
 					FormHasResponsesError: () =>
 						Rpc.err("Cannot add questions: form has responses"),
 				}),
-				Effect.catchAll(logAndReturnError("createQuestion")),
-				Effect.catchAllDefect(logAndReturnDefect("createQuestion")),
+				Effect.catch(logAndReturnError("createQuestion")),
+				Effect.catchDefect(logAndReturnDefect("createQuestion")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const updateQuestionRpc = createServerFn({ method: "POST" })
 	.middleware([requireRoleMiddleware("teacher", "admin")])
-	.inputValidator((raw) => Schema.decodeUnknownSync(UpdateQuestionInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(UpdateQuestionInput)(raw))
 	.handler(({ data }) =>
 		AppRuntime.runPromise(
 			updateQuestion(data).pipe(
@@ -387,17 +388,17 @@ export const updateQuestionRpc = createServerFn({ method: "POST" })
 					FormHasResponsesError: () =>
 						Rpc.err("Cannot edit question: form has responses"),
 				}),
-				Effect.catchAll(logAndReturnError("updateQuestion")),
-				Effect.catchAllDefect(logAndReturnDefect("updateQuestion")),
+				Effect.catch(logAndReturnError("updateQuestion")),
+				Effect.catchDefect(logAndReturnDefect("updateQuestion")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const deleteQuestionRpc = createServerFn({ method: "POST" })
 	.middleware([requireRoleMiddleware("teacher", "admin")])
-	.inputValidator((raw) => Schema.decodeUnknownSync(GetQuestionByIdInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(GetQuestionByIdInput)(raw))
 	.handler(({ data }) =>
 		AppRuntime.runPromise(
 			deleteQuestion(data.id).pipe(
@@ -409,10 +410,10 @@ export const deleteQuestionRpc = createServerFn({ method: "POST" })
 					FormHasResponsesError: () =>
 						Rpc.err("Cannot delete question: form has responses"),
 				}),
-				Effect.catchAll(logAndReturnError("deleteQuestion")),
-				Effect.catchAllDefect(logAndReturnDefect("deleteQuestion")),
+				Effect.catch(logAndReturnError("deleteQuestion")),
+				Effect.catchDefect(logAndReturnDefect("deleteQuestion")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);

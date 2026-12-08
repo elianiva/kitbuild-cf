@@ -3,7 +3,7 @@ import { Data, Effect, Schema } from "effect";
 
 import { PerLinkDiagnosisSchema } from "@/features/analyzer/lib/analytics-service.shared";
 import { GoalMapNotFoundError } from "@/lib/errors";
-import { NonEmpty } from "@/lib/validation-schemas";
+import { NonEmpty, optionalNullable } from "@/lib/validation-schemas";
 import { Database } from "@/server/db/client";
 import { assignments, assignmentTargets } from "@/server/db/schema/app-schema";
 import { cohortMembers, user } from "@/server/db/schema/auth-schema";
@@ -48,9 +48,9 @@ export type GetAssignmentForStudentInput = typeof GetAssignmentForStudentInput.T
 
 export const SaveLearnerMapInput = Schema.Struct({
 	assignmentId: NonEmpty("Assignment ID"),
-	nodes: Schema.optionalWith(Schema.String, { nullable: true }),
-	edges: Schema.optionalWith(Schema.String, { nullable: true }),
-	controlText: Schema.optionalWith(Schema.String, { nullable: true }),
+	nodes: optionalNullable(Schema.String),
+	edges: optionalNullable(Schema.String),
+	controlText: optionalNullable(Schema.String),
 });
 
 export type SaveLearnerMapInput = typeof SaveLearnerMapInput.Type;

@@ -1,26 +1,20 @@
 import { Data, Schema } from "effect";
 
-import { NonEmpty } from "@/lib/validation-schemas";
+import { NonEmpty, optionalDefault, optionalNullable } from "@/lib/validation-schemas";
 
 export const CreateAssignmentInput = Schema.Struct({
 	title: NonEmpty("Title"),
-	description: Schema.optionalWith(NonEmpty("Description"), {
-		nullable: true,
-	}),
+	description: optionalNullable(NonEmpty("Description")),
 	goalMapId: NonEmpty("Goal map ID"),
-	layout: Schema.optionalWith(Schema.Literal("preset", "random"), {
-		default: () => "random" as const,
-	}),
-	startDate: Schema.optionalWith(Schema.Number, { nullable: true }),
-	endDate: Schema.optionalWith(Schema.Number, { nullable: true }),
+	layout: optionalDefault(Schema.Literals(["preset", "random"]), () => "random" as const),
+	startDate: optionalNullable(Schema.Number),
+	endDate: optionalNullable(Schema.Number),
 	cohortIds: Schema.Array(NonEmpty("Cohort ID")),
 	userIds: Schema.Array(NonEmpty("User ID")),
 	preTestFormId: Schema.String,
-	postTestFormId: Schema.optionalWith(Schema.String, { nullable: true }),
-	delayedPostTestFormId: Schema.optionalWith(Schema.String, { nullable: true }),
-	delayedPostTestDelayDays: Schema.optionalWith(Schema.Number, {
-		nullable: true,
-	}),
+	postTestFormId: optionalNullable(Schema.String),
+	delayedPostTestFormId: optionalNullable(Schema.String),
+	delayedPostTestDelayDays: optionalNullable(Schema.Number),
 });
 
 export type CreateAssignmentInput = typeof CreateAssignmentInput.Type;

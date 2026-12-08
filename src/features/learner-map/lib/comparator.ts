@@ -20,7 +20,7 @@ export const EdgeSchema = Schema.Struct({
 	sourceHandle: Schema.optional(Schema.NullOr(Schema.String)),
 	targetHandle: Schema.optional(Schema.NullOr(Schema.String)),
 	type: Schema.optional(Schema.String),
-	data: Schema.optional(Schema.Record({ key: Schema.String, value: Schema.Any })),
+	data: Schema.optional(Schema.Record(Schema.String, Schema.Any)),
 	animated: Schema.optional(Schema.Boolean),
 	style: Schema.optional(
 		Schema.Struct({
@@ -144,7 +144,7 @@ export interface EdgeClassification {
 
 export const EdgeClassificationSchema = Schema.Struct({
 	edge: EdgeSchema,
-	type: Schema.Literal("correct", "missing", "excessive"),
+	type: Schema.Literals(["correct", "missing", "excessive"]),
 });
 
 function edgeKey(source: string, target: string): string {

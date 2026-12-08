@@ -1,4 +1,4 @@
-import { Schema } from "effect";
+import { Effect, Option, Predicate, Schema, SchemaGetter } from "effect";
 
 export const messages = {
 	required: (field: string) => `${field} is required`,
@@ -16,50 +16,45 @@ export const messages = {
 	consent: () => "You must give consent to participate in this research",
 } as const;
 
-export const Email = Schema.String.pipe(
-	Schema.pattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, {
-		message: () => messages.email(),
-	}),
+/** Optional key that also accepts `null`; `null` decodes to a missing value. */
+export const optionalNullable = <S extends Schema.Top>(schema: S) =>
+	Schema.optional(Schema.NullOr(schema)).pipe(
+		Schema.decodeTo(Schema.optional(schema), {
+			decode: SchemaGetter.transformOptional(Option.filter(Predicate.isNotNull)),
+			encode: SchemaGetter.passthrough(),
+		}),
+	);
+
+/** Optional key on the encoded side that decodes to `makeDefault()` when missing. */
+export const optionalDefault = <S extends Schema.Top & { readonly DecodingServices: never }>(
+	schema: S,
+	makeDefault: () => S["Type"],
+) => schema.pipe(Schema.withDecodingDefaultType(Effect.sync(makeDefault)));
+
+export const Email = Schema.String.check(
+	Schema.isPattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, { message: messages.email() }),
 );
 
 export const Password = (minLength = 8) =>
-	Schema.String.pipe(
-		Schema.minLength(minLength, {
-			message: () => messages.password.minLength(minLength),
-		}),
+	Schema.String.check(
+		Schema.isMinLength(minLength, { message: messages.password.minLength(minLength) }),
 	);
 
 export const NonEmpty = (fieldName: string) =>
-	Schema.String.pipe(
-		Schema.minLength(1, {
-			message: () => messages.required(fieldName),
-		}),
-	);
+	Schema.String.check(Schema.isMinLength(1, { message: messages.required(fieldName) }));
 
 export const MinLength = (fieldName: string, min: number) =>
-	Schema.String.pipe(
-		Schema.minLength(min, {
-			message: () => messages.minLength(fieldName, min),
-		}),
-	);
+	Schema.String.check(Schema.isMinLength(min, { message: messages.minLength(fieldName, min) }));
 
 export const MaxLength = (fieldName: string, max: number) =>
-	Schema.String.pipe(
-		Schema.maxLength(max, {
-			message: () => messages.maxLength(fieldName, max),
-		}),
-	);
+	Schema.String.check(Schema.isMaxLength(max, { message: messages.maxLength(fieldName, max) }));
 
 export const LengthBetween = (fieldName: string, min: number, max: number) =>
-	Schema.String.pipe(
-		Schema.minLength(min, {
-			message: () => messages.minLength(fieldName, min),
-		}),
-		Schema.maxLength(max, {
-			message: () => messages.maxLength(fieldName, max),
-		}),
+	Schema.String.check(
+		Schema.isMinLength(min, { message: messages.minLength(fieldName, min) }),
+		Schema.isMaxLength(max, { message: messages.maxLength(fieldName, max) }),
 	);
 
-export const RequiredString = Schema.String.pipe(
-	Schema.minLength(1, { message: () => "This field is required" }),
+export const RequiredString = Schema.String.check(
+	Schema.isMinLength(1, { message: "This field is required" }),
 );

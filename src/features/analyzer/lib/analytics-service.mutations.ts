@@ -45,7 +45,7 @@ export const exportAnalyticsData = Effect.fn("exportAnalyticsData")(function* (
 
 		const csv = Papa.unparse(csvData, { header: false });
 
-		return yield* Schema.encode(ExportResultSchema)({
+		return yield* Schema.encodeEffect(ExportResultSchema)({
 			filename: `KB-Analytics-${timestamp}.csv`,
 			data: csv,
 			contentType: "text/csv",
@@ -60,7 +60,7 @@ export const exportAnalyticsData = Effect.fn("exportAnalyticsData")(function* (
 		exportedAt: new Date().toISOString(),
 	};
 
-	return yield* Schema.encode(ExportResultSchema)({
+	return yield* Schema.encodeEffect(ExportResultSchema)({
 		filename: `KB-Analytics-${timestamp}.json`,
 		// @effect-diagnostics-next-line preferSchemaOverJson:off
 		data: JSON.stringify(jsonData, null, 2),

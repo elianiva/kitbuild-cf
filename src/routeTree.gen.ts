@@ -9,38 +9,38 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as SignupIndexRouteImport } from './routes/signup.index'
-import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
-import { Route as DashboardSheetAnalyticsRouteImport } from './routes/dashboard.sheet-analytics'
-import { Route as DashboardProfileRouteImport } from './routes/dashboard.profile'
+import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
-import { Route as DashboardUsersIndexRouteImport } from './routes/dashboard.users.index'
-import { Route as DashboardGoalMapIndexRouteImport } from './routes/dashboard.goal-map.index'
-import { Route as DashboardFormsIndexRouteImport } from './routes/dashboard.forms.index'
-import { Route as DashboardAssignmentsIndexRouteImport } from './routes/dashboard.assignments.index'
-import { Route as DashboardAnalyticsIndexRouteImport } from './routes/dashboard.analytics.index'
-import { Route as DashboardGoalMapGoalMapIdRouteImport } from './routes/dashboard.goal-map.$goalMapId'
-import { Route as DashboardFormsTakeRouteImport } from './routes/dashboard.forms.take'
-import { Route as DashboardFormsStudentRouteImport } from './routes/dashboard.forms.student'
-import { Route as DashboardFormsBuilderRouteImport } from './routes/dashboard.forms.builder'
+import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
+import { Route as DashboardProfileRouteImport } from './routes/dashboard.profile'
+import { Route as DashboardSheetAnalyticsRouteImport } from './routes/dashboard.sheet-analytics'
+import { Route as SignupIndexRouteImport } from './routes/signup.index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
-import { Route as DashboardLearnerMapAssignmentIdIndexRouteImport } from './routes/dashboard.learner-map.$assignmentId.index'
-import { Route as DashboardAssignmentsManageIndexRouteImport } from './routes/dashboard.assignments.manage.index'
-import { Route as DashboardAssignmentsAssignmentIdIndexRouteImport } from './routes/dashboard.assignments.$assignmentId.index'
+import { Route as DashboardAnalyticsIndexRouteImport } from './routes/dashboard.analytics.index'
+import { Route as DashboardAssignmentsIndexRouteImport } from './routes/dashboard.assignments.index'
+import { Route as DashboardFormsIndexRouteImport } from './routes/dashboard.forms.index'
+import { Route as DashboardFormsBuilderRouteImport } from './routes/dashboard.forms.builder'
+import { Route as DashboardFormsStudentRouteImport } from './routes/dashboard.forms.student'
+import { Route as DashboardFormsTakeRouteImport } from './routes/dashboard.forms.take'
+import { Route as DashboardGoalMapIndexRouteImport } from './routes/dashboard.goal-map.index'
+import { Route as DashboardGoalMapGoalMapIdRouteImport } from './routes/dashboard.goal-map.$goalMapId'
+import { Route as DashboardUsersIndexRouteImport } from './routes/dashboard.users.index'
 import { Route as DashboardAnalyticsAssignmentIdIndexRouteImport } from './routes/dashboard.analytics.$assignmentId.index'
-import { Route as DashboardLearnerMapAssignmentIdResultRouteImport } from './routes/dashboard.learner-map.$assignmentId.result'
-import { Route as DashboardFormsFormIdResultsRouteImport } from './routes/dashboard.forms.$formId.results'
-import { Route as DashboardAssignmentsManageAssignmentIdRouteImport } from './routes/dashboard.assignments.manage.$assignmentId'
-import { Route as DashboardAnalyticsAssignmentIdSheetRouteImport } from './routes/dashboard.analytics.$assignmentId.sheet'
 import { Route as DashboardAnalyticsAssignmentIdMetricsRouteImport } from './routes/dashboard.analytics.$assignmentId.metrics'
+import { Route as DashboardAnalyticsAssignmentIdSheetRouteImport } from './routes/dashboard.analytics.$assignmentId.sheet'
+import { Route as DashboardAssignmentsAssignmentIdIndexRouteImport } from './routes/dashboard.assignments.$assignmentId.index'
+import { Route as DashboardAssignmentsManageIndexRouteImport } from './routes/dashboard.assignments.manage.index'
+import { Route as DashboardAssignmentsManageAssignmentIdRouteImport } from './routes/dashboard.assignments.manage.$assignmentId'
+import { Route as DashboardFormsFormIdResultsRouteImport } from './routes/dashboard.forms.$formId.results'
+import { Route as DashboardLearnerMapAssignmentIdIndexRouteImport } from './routes/dashboard.learner-map.$assignmentId.index'
+import { Route as DashboardLearnerMapAssignmentIdResultRouteImport } from './routes/dashboard.learner-map.$assignmentId.result'
 import { Route as ApiMaterialsImagesGoalMapIdImageIdRouteImport } from './routes/api/materials/images/$goalMapId/$imageId'
 
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
@@ -48,14 +48,14 @@ const DashboardRoute = DashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SignupIndexRoute = SignupIndexRouteImport.update({
-  id: '/signup/',
-  path: '/signup/',
+const ApiHealthRoute = ApiHealthRouteImport.update({
+  id: '/api/health',
+  path: '/api/health',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
@@ -63,34 +63,29 @@ const DashboardIndexRoute = DashboardIndexRouteImport.update({
   path: '/',
   getParentRoute: () => DashboardRoute,
 } as any)
-const DashboardSheetAnalyticsRoute = DashboardSheetAnalyticsRouteImport.update({
-  id: '/sheet-analytics',
-  path: '/sheet-analytics',
-  getParentRoute: () => DashboardRoute,
-} as any)
 const DashboardProfileRoute = DashboardProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
   getParentRoute: () => DashboardRoute,
 } as any)
-const ApiHealthRoute = ApiHealthRouteImport.update({
-  id: '/api/health',
-  path: '/api/health',
+const DashboardSheetAnalyticsRoute = DashboardSheetAnalyticsRouteImport.update({
+  id: '/sheet-analytics',
+  path: '/sheet-analytics',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const SignupIndexRoute = SignupIndexRouteImport.update({
+  id: '/signup/',
+  path: '/signup/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DashboardUsersIndexRoute = DashboardUsersIndexRouteImport.update({
-  id: '/users/',
-  path: '/users/',
-  getParentRoute: () => DashboardRoute,
+const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
+  id: '/api/auth/$',
+  path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const DashboardGoalMapIndexRoute = DashboardGoalMapIndexRouteImport.update({
-  id: '/goal-map/',
-  path: '/goal-map/',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardFormsIndexRoute = DashboardFormsIndexRouteImport.update({
-  id: '/forms/',
-  path: '/forms/',
+const DashboardAnalyticsIndexRoute = DashboardAnalyticsIndexRouteImport.update({
+  id: '/analytics/',
+  path: '/analytics/',
   getParentRoute: () => DashboardRoute,
 } as any)
 const DashboardAssignmentsIndexRoute =
@@ -99,9 +94,29 @@ const DashboardAssignmentsIndexRoute =
     path: '/assignments/',
     getParentRoute: () => DashboardRoute,
   } as any)
-const DashboardAnalyticsIndexRoute = DashboardAnalyticsIndexRouteImport.update({
-  id: '/analytics/',
-  path: '/analytics/',
+const DashboardFormsIndexRoute = DashboardFormsIndexRouteImport.update({
+  id: '/forms/',
+  path: '/forms/',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardFormsBuilderRoute = DashboardFormsBuilderRouteImport.update({
+  id: '/forms/builder',
+  path: '/forms/builder',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardFormsStudentRoute = DashboardFormsStudentRouteImport.update({
+  id: '/forms/student',
+  path: '/forms/student',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardFormsTakeRoute = DashboardFormsTakeRouteImport.update({
+  id: '/forms/take',
+  path: '/forms/take',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardGoalMapIndexRoute = DashboardGoalMapIndexRouteImport.update({
+  id: '/goal-map/',
+  path: '/goal-map/',
   getParentRoute: () => DashboardRoute,
 } as any)
 const DashboardGoalMapGoalMapIdRoute =
@@ -110,66 +125,21 @@ const DashboardGoalMapGoalMapIdRoute =
     path: '/goal-map/$goalMapId',
     getParentRoute: () => DashboardRoute,
   } as any)
-const DashboardFormsTakeRoute = DashboardFormsTakeRouteImport.update({
-  id: '/forms/take',
-  path: '/forms/take',
+const DashboardUsersIndexRoute = DashboardUsersIndexRouteImport.update({
+  id: '/users/',
+  path: '/users/',
   getParentRoute: () => DashboardRoute,
 } as any)
-const DashboardFormsStudentRoute = DashboardFormsStudentRouteImport.update({
-  id: '/forms/student',
-  path: '/forms/student',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardFormsBuilderRoute = DashboardFormsBuilderRouteImport.update({
-  id: '/forms/builder',
-  path: '/forms/builder',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
-  id: '/api/auth/$',
-  path: '/api/auth/$',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DashboardLearnerMapAssignmentIdIndexRoute =
-  DashboardLearnerMapAssignmentIdIndexRouteImport.update({
-    id: '/learner-map/$assignmentId/',
-    path: '/learner-map/$assignmentId/',
-    getParentRoute: () => DashboardRoute,
-  } as any)
-const DashboardAssignmentsManageIndexRoute =
-  DashboardAssignmentsManageIndexRouteImport.update({
-    id: '/assignments/manage/',
-    path: '/assignments/manage/',
-    getParentRoute: () => DashboardRoute,
-  } as any)
-const DashboardAssignmentsAssignmentIdIndexRoute =
-  DashboardAssignmentsAssignmentIdIndexRouteImport.update({
-    id: '/assignments/$assignmentId/',
-    path: '/assignments/$assignmentId/',
-    getParentRoute: () => DashboardRoute,
-  } as any)
 const DashboardAnalyticsAssignmentIdIndexRoute =
   DashboardAnalyticsAssignmentIdIndexRouteImport.update({
     id: '/analytics/$assignmentId/',
     path: '/analytics/$assignmentId/',
     getParentRoute: () => DashboardRoute,
   } as any)
-const DashboardLearnerMapAssignmentIdResultRoute =
-  DashboardLearnerMapAssignmentIdResultRouteImport.update({
-    id: '/learner-map/$assignmentId/result',
-    path: '/learner-map/$assignmentId/result',
-    getParentRoute: () => DashboardRoute,
-  } as any)
-const DashboardFormsFormIdResultsRoute =
-  DashboardFormsFormIdResultsRouteImport.update({
-    id: '/forms/$formId/results',
-    path: '/forms/$formId/results',
-    getParentRoute: () => DashboardRoute,
-  } as any)
-const DashboardAssignmentsManageAssignmentIdRoute =
-  DashboardAssignmentsManageAssignmentIdRouteImport.update({
-    id: '/assignments/manage/$assignmentId',
-    path: '/assignments/manage/$assignmentId',
+const DashboardAnalyticsAssignmentIdMetricsRoute =
+  DashboardAnalyticsAssignmentIdMetricsRouteImport.update({
+    id: '/analytics/$assignmentId/metrics',
+    path: '/analytics/$assignmentId/metrics',
     getParentRoute: () => DashboardRoute,
   } as any)
 const DashboardAnalyticsAssignmentIdSheetRoute =
@@ -178,10 +148,40 @@ const DashboardAnalyticsAssignmentIdSheetRoute =
     path: '/analytics/$assignmentId/sheet',
     getParentRoute: () => DashboardRoute,
   } as any)
-const DashboardAnalyticsAssignmentIdMetricsRoute =
-  DashboardAnalyticsAssignmentIdMetricsRouteImport.update({
-    id: '/analytics/$assignmentId/metrics',
-    path: '/analytics/$assignmentId/metrics',
+const DashboardAssignmentsAssignmentIdIndexRoute =
+  DashboardAssignmentsAssignmentIdIndexRouteImport.update({
+    id: '/assignments/$assignmentId/',
+    path: '/assignments/$assignmentId/',
+    getParentRoute: () => DashboardRoute,
+  } as any)
+const DashboardAssignmentsManageIndexRoute =
+  DashboardAssignmentsManageIndexRouteImport.update({
+    id: '/assignments/manage/',
+    path: '/assignments/manage/',
+    getParentRoute: () => DashboardRoute,
+  } as any)
+const DashboardAssignmentsManageAssignmentIdRoute =
+  DashboardAssignmentsManageAssignmentIdRouteImport.update({
+    id: '/assignments/manage/$assignmentId',
+    path: '/assignments/manage/$assignmentId',
+    getParentRoute: () => DashboardRoute,
+  } as any)
+const DashboardFormsFormIdResultsRoute =
+  DashboardFormsFormIdResultsRouteImport.update({
+    id: '/forms/$formId/results',
+    path: '/forms/$formId/results',
+    getParentRoute: () => DashboardRoute,
+  } as any)
+const DashboardLearnerMapAssignmentIdIndexRoute =
+  DashboardLearnerMapAssignmentIdIndexRouteImport.update({
+    id: '/learner-map/$assignmentId/',
+    path: '/learner-map/$assignmentId/',
+    getParentRoute: () => DashboardRoute,
+  } as any)
+const DashboardLearnerMapAssignmentIdResultRoute =
+  DashboardLearnerMapAssignmentIdResultRouteImport.update({
+    id: '/learner-map/$assignmentId/result',
+    path: '/learner-map/$assignmentId/result',
     getParentRoute: () => DashboardRoute,
   } as any)
 const ApiMaterialsImagesGoalMapIdImageIdRoute =
@@ -385,11 +385,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -399,18 +399,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/signup/': {
-      id: '/signup/'
-      path: '/signup'
-      fullPath: '/signup/'
-      preLoaderRoute: typeof SignupIndexRouteImport
+    '/api/health': {
+      id: '/api/health'
+      path: '/api/health'
+      fullPath: '/api/health'
+      preLoaderRoute: typeof ApiHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard/': {
@@ -420,13 +420,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardIndexRouteImport
       parentRoute: typeof DashboardRoute
     }
-    '/dashboard/sheet-analytics': {
-      id: '/dashboard/sheet-analytics'
-      path: '/sheet-analytics'
-      fullPath: '/dashboard/sheet-analytics'
-      preLoaderRoute: typeof DashboardSheetAnalyticsRouteImport
-      parentRoute: typeof DashboardRoute
-    }
     '/dashboard/profile': {
       id: '/dashboard/profile'
       path: '/profile'
@@ -434,32 +427,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardProfileRouteImport
       parentRoute: typeof DashboardRoute
     }
-    '/api/health': {
-      id: '/api/health'
-      path: '/api/health'
-      fullPath: '/api/health'
-      preLoaderRoute: typeof ApiHealthRouteImport
+    '/dashboard/sheet-analytics': {
+      id: '/dashboard/sheet-analytics'
+      path: '/sheet-analytics'
+      fullPath: '/dashboard/sheet-analytics'
+      preLoaderRoute: typeof DashboardSheetAnalyticsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/signup/': {
+      id: '/signup/'
+      path: '/signup'
+      fullPath: '/signup/'
+      preLoaderRoute: typeof SignupIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/dashboard/users/': {
-      id: '/dashboard/users/'
-      path: '/users'
-      fullPath: '/dashboard/users/'
-      preLoaderRoute: typeof DashboardUsersIndexRouteImport
-      parentRoute: typeof DashboardRoute
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/dashboard/goal-map/': {
-      id: '/dashboard/goal-map/'
-      path: '/goal-map'
-      fullPath: '/dashboard/goal-map/'
-      preLoaderRoute: typeof DashboardGoalMapIndexRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/forms/': {
-      id: '/dashboard/forms/'
-      path: '/forms'
-      fullPath: '/dashboard/forms/'
-      preLoaderRoute: typeof DashboardFormsIndexRouteImport
+    '/dashboard/analytics/': {
+      id: '/dashboard/analytics/'
+      path: '/analytics'
+      fullPath: '/dashboard/analytics/'
+      preLoaderRoute: typeof DashboardAnalyticsIndexRouteImport
       parentRoute: typeof DashboardRoute
     }
     '/dashboard/assignments/': {
@@ -469,32 +462,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardAssignmentsIndexRouteImport
       parentRoute: typeof DashboardRoute
     }
-    '/dashboard/analytics/': {
-      id: '/dashboard/analytics/'
-      path: '/analytics'
-      fullPath: '/dashboard/analytics/'
-      preLoaderRoute: typeof DashboardAnalyticsIndexRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/goal-map/$goalMapId': {
-      id: '/dashboard/goal-map/$goalMapId'
-      path: '/goal-map/$goalMapId'
-      fullPath: '/dashboard/goal-map/$goalMapId'
-      preLoaderRoute: typeof DashboardGoalMapGoalMapIdRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/forms/take': {
-      id: '/dashboard/forms/take'
-      path: '/forms/take'
-      fullPath: '/dashboard/forms/take'
-      preLoaderRoute: typeof DashboardFormsTakeRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/forms/student': {
-      id: '/dashboard/forms/student'
-      path: '/forms/student'
-      fullPath: '/dashboard/forms/student'
-      preLoaderRoute: typeof DashboardFormsStudentRouteImport
+    '/dashboard/forms/': {
+      id: '/dashboard/forms/'
+      path: '/forms'
+      fullPath: '/dashboard/forms/'
+      preLoaderRoute: typeof DashboardFormsIndexRouteImport
       parentRoute: typeof DashboardRoute
     }
     '/dashboard/forms/builder': {
@@ -504,32 +476,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardFormsBuilderRouteImport
       parentRoute: typeof DashboardRoute
     }
-    '/api/auth/$': {
-      id: '/api/auth/$'
-      path: '/api/auth/$'
-      fullPath: '/api/auth/$'
-      preLoaderRoute: typeof ApiAuthSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dashboard/learner-map/$assignmentId/': {
-      id: '/dashboard/learner-map/$assignmentId/'
-      path: '/learner-map/$assignmentId'
-      fullPath: '/dashboard/learner-map/$assignmentId/'
-      preLoaderRoute: typeof DashboardLearnerMapAssignmentIdIndexRouteImport
+    '/dashboard/forms/student': {
+      id: '/dashboard/forms/student'
+      path: '/forms/student'
+      fullPath: '/dashboard/forms/student'
+      preLoaderRoute: typeof DashboardFormsStudentRouteImport
       parentRoute: typeof DashboardRoute
     }
-    '/dashboard/assignments/manage/': {
-      id: '/dashboard/assignments/manage/'
-      path: '/assignments/manage'
-      fullPath: '/dashboard/assignments/manage/'
-      preLoaderRoute: typeof DashboardAssignmentsManageIndexRouteImport
+    '/dashboard/forms/take': {
+      id: '/dashboard/forms/take'
+      path: '/forms/take'
+      fullPath: '/dashboard/forms/take'
+      preLoaderRoute: typeof DashboardFormsTakeRouteImport
       parentRoute: typeof DashboardRoute
     }
-    '/dashboard/assignments/$assignmentId/': {
-      id: '/dashboard/assignments/$assignmentId/'
-      path: '/assignments/$assignmentId'
-      fullPath: '/dashboard/assignments/$assignmentId/'
-      preLoaderRoute: typeof DashboardAssignmentsAssignmentIdIndexRouteImport
+    '/dashboard/goal-map/': {
+      id: '/dashboard/goal-map/'
+      path: '/goal-map'
+      fullPath: '/dashboard/goal-map/'
+      preLoaderRoute: typeof DashboardGoalMapIndexRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/goal-map/$goalMapId': {
+      id: '/dashboard/goal-map/$goalMapId'
+      path: '/goal-map/$goalMapId'
+      fullPath: '/dashboard/goal-map/$goalMapId'
+      preLoaderRoute: typeof DashboardGoalMapGoalMapIdRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/users/': {
+      id: '/dashboard/users/'
+      path: '/users'
+      fullPath: '/dashboard/users/'
+      preLoaderRoute: typeof DashboardUsersIndexRouteImport
       parentRoute: typeof DashboardRoute
     }
     '/dashboard/analytics/$assignmentId/': {
@@ -539,25 +518,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardAnalyticsAssignmentIdIndexRouteImport
       parentRoute: typeof DashboardRoute
     }
-    '/dashboard/learner-map/$assignmentId/result': {
-      id: '/dashboard/learner-map/$assignmentId/result'
-      path: '/learner-map/$assignmentId/result'
-      fullPath: '/dashboard/learner-map/$assignmentId/result'
-      preLoaderRoute: typeof DashboardLearnerMapAssignmentIdResultRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/forms/$formId/results': {
-      id: '/dashboard/forms/$formId/results'
-      path: '/forms/$formId/results'
-      fullPath: '/dashboard/forms/$formId/results'
-      preLoaderRoute: typeof DashboardFormsFormIdResultsRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/assignments/manage/$assignmentId': {
-      id: '/dashboard/assignments/manage/$assignmentId'
-      path: '/assignments/manage/$assignmentId'
-      fullPath: '/dashboard/assignments/manage/$assignmentId'
-      preLoaderRoute: typeof DashboardAssignmentsManageAssignmentIdRouteImport
+    '/dashboard/analytics/$assignmentId/metrics': {
+      id: '/dashboard/analytics/$assignmentId/metrics'
+      path: '/analytics/$assignmentId/metrics'
+      fullPath: '/dashboard/analytics/$assignmentId/metrics'
+      preLoaderRoute: typeof DashboardAnalyticsAssignmentIdMetricsRouteImport
       parentRoute: typeof DashboardRoute
     }
     '/dashboard/analytics/$assignmentId/sheet': {
@@ -567,11 +532,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardAnalyticsAssignmentIdSheetRouteImport
       parentRoute: typeof DashboardRoute
     }
-    '/dashboard/analytics/$assignmentId/metrics': {
-      id: '/dashboard/analytics/$assignmentId/metrics'
-      path: '/analytics/$assignmentId/metrics'
-      fullPath: '/dashboard/analytics/$assignmentId/metrics'
-      preLoaderRoute: typeof DashboardAnalyticsAssignmentIdMetricsRouteImport
+    '/dashboard/assignments/$assignmentId/': {
+      id: '/dashboard/assignments/$assignmentId/'
+      path: '/assignments/$assignmentId'
+      fullPath: '/dashboard/assignments/$assignmentId/'
+      preLoaderRoute: typeof DashboardAssignmentsAssignmentIdIndexRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/assignments/manage/': {
+      id: '/dashboard/assignments/manage/'
+      path: '/assignments/manage'
+      fullPath: '/dashboard/assignments/manage/'
+      preLoaderRoute: typeof DashboardAssignmentsManageIndexRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/assignments/manage/$assignmentId': {
+      id: '/dashboard/assignments/manage/$assignmentId'
+      path: '/assignments/manage/$assignmentId'
+      fullPath: '/dashboard/assignments/manage/$assignmentId'
+      preLoaderRoute: typeof DashboardAssignmentsManageAssignmentIdRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/forms/$formId/results': {
+      id: '/dashboard/forms/$formId/results'
+      path: '/forms/$formId/results'
+      fullPath: '/dashboard/forms/$formId/results'
+      preLoaderRoute: typeof DashboardFormsFormIdResultsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/learner-map/$assignmentId/': {
+      id: '/dashboard/learner-map/$assignmentId/'
+      path: '/learner-map/$assignmentId'
+      fullPath: '/dashboard/learner-map/$assignmentId/'
+      preLoaderRoute: typeof DashboardLearnerMapAssignmentIdIndexRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/learner-map/$assignmentId/result': {
+      id: '/dashboard/learner-map/$assignmentId/result'
+      path: '/learner-map/$assignmentId/result'
+      fullPath: '/dashboard/learner-map/$assignmentId/result'
+      preLoaderRoute: typeof DashboardLearnerMapAssignmentIdResultRouteImport
       parentRoute: typeof DashboardRoute
     }
     '/api/materials/images/$goalMapId/$imageId': {

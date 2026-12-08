@@ -212,8 +212,8 @@ function SignUpPage() {
 			consentGiven: false,
 		},
 		validators: {
-			onChange: Schema.standardSchemaV1(SignUpSchema),
-			onSubmit: Schema.standardSchemaV1(SignUpSchema),
+			onChange: Schema.toStandardSchemaV1(SignUpSchema),
+			onSubmit: Schema.toStandardSchemaV1(SignUpSchema),
 		},
 		onSubmit: ({ value }) => {
 			send({ type: "CLEAR_ERROR" });

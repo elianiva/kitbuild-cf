@@ -29,25 +29,36 @@ async function main() {
 				FROM user WHERE role = 'student'
 				ORDER BY email`,
 	);
-	const studentMap = new Map(students.map((s: any) => [s.id, s]));
 
 	// ── 2. Forms ─────────────────────────────────────────────────────────────
-	const { rows: forms } = await db.execute("SELECT id, title, type FROM forms");
-	const tamForm = forms.find((f: any) => f.type === "questionnaire" && (f.title as string).toLowerCase().includes("tam"));
+	const forms = (await db.execute("SELECT id, title, type FROM forms")).rows as unknown as Array<
+		Record<string, string>
+	>;
+	const tamForm = forms.find(
+		(f: any) => f.type === "questionnaire" && (f.title as string).toLowerCase().includes("tam"),
+	);
 	const preForm = forms.find((f: any) => f.type === "pre_test");
 	const postForm = forms.find((f: any) => f.type === "post_test");
 	const delayedForm = forms.find((f: any) => f.type === "delayed_test");
-	const feedbackForm = forms.find((f: any) => f.type === "questionnaire" && (f.title as string).toLowerCase().includes("feedback"));
+	const feedbackForm = forms.find(
+		(f: any) =>
+			f.type === "questionnaire" && (f.title as string).toLowerCase().includes("feedback"),
+	);
 	const tamForm2 = forms.find((f: any) => f.type === "tam" && f.id !== tamForm?.id);
 
 	// ── 3. Questions per form ────────────────────────────────────────────────
-	async function getQuestions(formId: string) {
+	async function getQuestions(formId: string | undefined) {
 		if (!formId) return [];
 		const { rows } = await db.execute({
 			sql: "SELECT id, order_index, question_text, type FROM questions WHERE form_id = ? ORDER BY order_index",
 			args: [formId],
 		});
-		return rows as { id: string; order_index: number; question_text: string; type: string }[];
+		return rows as unknown as {
+			id: string;
+			order_index: number;
+			question_text: string;
+			type: string;
+		}[];
 	}
 
 	const tamQs = await getQuestions(tamForm?.id);
@@ -60,13 +71,17 @@ async function main() {
 	const tamPeuIds = tamQs.slice(5, 10).map((q) => q.id);
 
 	// ── 4. Responses ─────────────────────────────────────────────────────────
-	async function getResponses(formId: string) {
+	async function getResponses(formId: string | undefined) {
 		if (!formId) return [];
 		const { rows } = await db.execute({
 			sql: "SELECT user_id, answers, time_spent_seconds FROM form_responses WHERE form_id = ?",
 			args: [formId],
 		});
-		return rows as { user_id: string; answers: string; time_spent_seconds: number }[];
+		return rows as unknown as {
+			user_id: string;
+			answers: string;
+			time_spent_seconds: number;
+		}[];
 	}
 
 	const tamResponses = await getResponses(tamForm?.id);
@@ -159,34 +174,34 @@ async function main() {
 		// Pre-test
 		const pra = preAns.get(s.id);
 		if (pra && preQs.length) {
-			const correct = preQs
-				.map((q) => parseInt(pra[q.id]))
-				.filter((v) => !isNaN(v));
+			const correct = preQs.map((q) => parseInt(pra[q.id])).filter((v) => !isNaN(v));
 			r.preTestCorrect = correct.filter((v) => v === 1).length;
 			r.preTestTotal = preQs.length;
-			r.preTestScore = r.preTestTotal ? (r.preTestCorrect as number) / (r.preTestTotal as number) : null;
+			r.preTestScore = r.preTestTotal
+				? (r.preTestCorrect as number) / (r.preTestTotal as number)
+				: null;
 		}
 
 		// Post-test
 		const poa = postAns.get(s.id);
 		if (poa && postQs.length) {
-			const correct = postQs
-				.map((q) => parseInt(poa[q.id]))
-				.filter((v) => !isNaN(v));
+			const correct = postQs.map((q) => parseInt(poa[q.id])).filter((v) => !isNaN(v));
 			r.postTestCorrect = correct.filter((v) => v === 1).length;
 			r.postTestTotal = postQs.length;
-			r.postTestScore = r.postTestTotal ? (r.postTestCorrect as number) / (r.postTestTotal as number) : null;
+			r.postTestScore = r.postTestTotal
+				? (r.postTestCorrect as number) / (r.postTestTotal as number)
+				: null;
 		}
 
 		// Delayed post-test
 		const dla = delayedAns.get(s.id);
 		if (dla && delayedQs.length) {
-			const correct = delayedQs
-				.map((q) => parseInt(dla[q.id]))
-				.filter((v) => !isNaN(v));
+			const correct = delayedQs.map((q) => parseInt(dla[q.id])).filter((v) => !isNaN(v));
 			r.delayedCorrect = correct.filter((v) => v === 1).length;
 			r.delayedTotal = delayedQs.length;
-			r.delayedScore = r.delayedTotal ? (r.delayedCorrect as number) / (r.delayedTotal as number) : null;
+			r.delayedScore = r.delayedTotal
+				? (r.delayedCorrect as number) / (r.delayedTotal as number)
+				: null;
 		}
 
 		// Feedback (denormalized)

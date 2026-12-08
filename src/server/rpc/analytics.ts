@@ -36,17 +36,17 @@ export const getTeacherAssignmentsRpc = createServerFn()
 				Effect.map(Rpc.ok),
 				Effect.withSpan("getTeacherAssignments"),
 				Effect.tapError(logRpcError("getTeacherAssignments")),
-				Effect.catchAll(logAndReturnError("getTeacherAssignments")),
-				Effect.catchAllDefect(logAndReturnDefect("getTeacherAssignments")),
+				Effect.catch(logAndReturnError("getTeacherAssignments")),
+				Effect.catchDefect(logAndReturnDefect("getTeacherAssignments")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const getAnalyticsForAssignmentRpc = createServerFn()
 	.middleware([requireRoleMiddleware("teacher", "admin")])
-	.inputValidator((raw) => Schema.decodeUnknownSync(GetAnalyticsForAssignmentInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(GetAnalyticsForAssignmentInput)(raw))
 	.handler(({ data, context }) =>
 		AppRuntime.runPromise(
 			getAnalyticsForAssignment(context.user.id, data).pipe(
@@ -57,17 +57,17 @@ export const getAnalyticsForAssignmentRpc = createServerFn()
 					AssignmentNotFoundError: () => Rpc.notFound("Assignment"),
 					GoalMapNotFoundError: () => Rpc.notFound("Goal map"),
 				}),
-				Effect.catchAll(logAndReturnError("getAnalyticsForAssignment")),
-				Effect.catchAllDefect(logAndReturnDefect("getAnalyticsForAssignment")),
+				Effect.catch(logAndReturnError("getAnalyticsForAssignment")),
+				Effect.catchDefect(logAndReturnDefect("getAnalyticsForAssignment")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const getLearnerMapForAnalyticsRpc = createServerFn()
 	.middleware([requireRoleMiddleware("teacher", "admin")])
-	.inputValidator((raw) => Schema.decodeUnknownSync(GetLearnerMapForAnalyticsInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(GetLearnerMapForAnalyticsInput)(raw))
 	.handler(({ data }) =>
 		AppRuntime.runPromise(
 			getLearnerMapForAnalytics(data).pipe(
@@ -78,34 +78,34 @@ export const getLearnerMapForAnalyticsRpc = createServerFn()
 					LearnerMapNotFoundError: () => Rpc.notFound("Learner map"),
 					GoalMapNotFoundError: () => Rpc.notFound("Goal map"),
 				}),
-				Effect.catchAll(logAndReturnError("getLearnerMapForAnalytics")),
-				Effect.catchAllDefect(logAndReturnDefect("getLearnerMapForAnalytics")),
+				Effect.catch(logAndReturnError("getLearnerMapForAnalytics")),
+				Effect.catchDefect(logAndReturnDefect("getLearnerMapForAnalytics")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const getMultipleLearnerMapsRpc = createServerFn()
 	.middleware([requireRoleMiddleware("teacher", "admin")])
-	.inputValidator((raw) => Schema.decodeUnknownSync(GetMultipleLearnerMapsInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(GetMultipleLearnerMapsInput)(raw))
 	.handler(({ data }) =>
 		AppRuntime.runPromise(
 			getMultipleLearnerMaps(data).pipe(
 				Effect.map(Rpc.ok),
 				Effect.withSpan("getMultipleLearnerMaps"),
 				Effect.tapError(logRpcError("getMultipleLearnerMaps")),
-				Effect.catchAll(logAndReturnError("getMultipleLearnerMaps")),
-				Effect.catchAllDefect(logAndReturnDefect("getMultipleLearnerMaps")),
+				Effect.catch(logAndReturnError("getMultipleLearnerMaps")),
+				Effect.catchDefect(logAndReturnDefect("getMultipleLearnerMaps")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const getLearnerSummaryTextRpc = createServerFn()
 	.middleware([requireRoleMiddleware("teacher", "admin")])
-	.inputValidator((raw) => Schema.decodeUnknownSync(GetLearnerSummaryTextInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(GetLearnerSummaryTextInput)(raw))
 	.handler(({ data }) =>
 		AppRuntime.runPromise(
 			getLearnerSummaryText(data).pipe(
@@ -115,27 +115,27 @@ export const getLearnerSummaryTextRpc = createServerFn()
 				Effect.catchTags({
 					LearnerMapNotFoundError: () => Rpc.notFound("Learner map"),
 				}),
-				Effect.catchAll(logAndReturnError("getLearnerSummaryText")),
-				Effect.catchAllDefect(logAndReturnDefect("getLearnerSummaryText")),
+				Effect.catch(logAndReturnError("getLearnerSummaryText")),
+				Effect.catchDefect(logAndReturnDefect("getLearnerSummaryText")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const exportAnalyticsDataRpc = createServerFn({ method: "POST" })
 	.middleware([requireRoleMiddleware("teacher", "admin")])
-	.inputValidator((raw) => Schema.decodeUnknownSync(ExportAnalyticsDataInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(ExportAnalyticsDataInput)(raw))
 	.handler(({ data }) =>
 		AppRuntime.runPromise(
 			exportAnalyticsData(data).pipe(
 				Effect.map(Rpc.ok),
 				Effect.withSpan("exportAnalyticsData"),
 				Effect.tapError(logRpcError("exportAnalyticsData")),
-				Effect.catchAll(logAndReturnError("exportAnalyticsData")),
-				Effect.catchAllDefect(logAndReturnDefect("exportAnalyticsData")),
+				Effect.catch(logAndReturnError("exportAnalyticsData")),
+				Effect.catchDefect(logAndReturnDefect("exportAnalyticsData")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);

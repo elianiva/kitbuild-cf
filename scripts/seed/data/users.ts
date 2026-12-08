@@ -1,24 +1,22 @@
 import { Schema } from "effect";
 
+import { optionalNullable } from "@/lib/validation-schemas";
+
 export const SeedUserSchema = Schema.Struct({
 	email: Schema.NonEmptyString,
 	password: Schema.NonEmptyString,
-	name: Schema.optionalWith(Schema.NonEmptyString, { nullable: true }),
-	roles: Schema.optionalWith(
+	name: optionalNullable(Schema.NonEmptyString),
+	roles: optionalNullable(
 		Schema.Array(
-			Schema.Union(
+			Schema.Union([
 				Schema.Literal("admin"),
 				Schema.Literal("teacher"),
 				Schema.Literal("student"),
-			),
+			]),
 		),
-		{ nullable: true },
 	),
-	studyGroup: Schema.optionalWith(
-		Schema.Union(Schema.Literal("experiment"), Schema.Literal("control")),
-		{
-			nullable: true,
-		},
+	studyGroup: optionalNullable(
+		Schema.Union([Schema.Literal("experiment"), Schema.Literal("control")]),
 	),
 });
 

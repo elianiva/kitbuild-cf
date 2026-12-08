@@ -6,7 +6,7 @@ export function RouteProgress() {
 	const { start, stop } = useProgress();
 
 	const isPending = useRouterState({
-		select: (s) => s.isLoading || s.isTransitioning || s.status === "pending",
+		select: (s) => s.isLoading || s.status === "pending",
 	});
 
 	const startedRef = useRef(false);

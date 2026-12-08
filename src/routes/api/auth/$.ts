@@ -11,7 +11,7 @@ const authHandler = (request: Request) =>
 			const result = yield* Effect.tryPromise(() => auth.handler(request));
 			return result;
 		}).pipe(
-			Effect.catchTag("UnknownException", (exception) =>
+			Effect.catchTag("UnknownError", (exception) =>
 				Effect.gen(function* () {
 					const errorDetails =
 						exception instanceof Error

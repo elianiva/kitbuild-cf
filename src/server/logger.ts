@@ -1,45 +1,29 @@
-import { Cause, HashMap, Logger } from "effect";
+import { Cause, Logger, References } from "effect";
 
 // Structured JSON logger for Cloudflare Workers.
 // Outputs JSON lines parseable by wrangler tail.
-// Avoids console.group (no-op in workerd) used by Logger.pretty.
-const JsonLogger = Logger.make<unknown, void>(({ logLevel, message, cause, annotations }) => {
+// Avoids console.group (no-op in workerd) used by Logger.consolePretty.
+const JsonLogger = Logger.make<unknown, void>(({ logLevel, message, cause, fiber }) => {
 	const entry: Record<string, unknown> = {
-		level: logLevel.label,
+		level: logLevel,
 		message: String(message),
 	};
 
-	HashMap.forEach(annotations, (value, key) => {
+	for (const [key, value] of Object.entries(fiber.getRef(References.CurrentLogAnnotations))) {
 		entry[key] = value;
-	});
+	}
 
-	Cause.match(cause, {
-		onEmpty: () => () => {},
-		onDie: (defect) => {
-			entry.defect = String(defect);
-			return () => {};
-		},
-		onInterrupt: () => {
+	for (const reason of cause.reasons) {
+		if (Cause.isFailReason(reason)) {
+			entry.error = String(reason.error);
+		} else if (Cause.isDieReason(reason)) {
+			entry.defect = String(reason.defect);
+		} else {
 			entry.interrupted = true;
-			return () => {};
-		},
-		onFail: (error) => {
-			entry.error = String(error);
-			return () => {};
-		},
-		onSequential: (left, right) => {
-			entry.cause = "sequential";
-			entry.chain = [String(left), String(right)];
-			return () => {};
-		},
-		onParallel: (left, right) => {
-			entry.cause = "parallel";
-			entry.chain = [String(left), String(right)];
-			return () => {};
-		},
-	});
+		}
+	}
 
 	console.log(JSON.stringify(entry));
 });
 
-export const LoggerLive = Logger.replace(Logger.defaultLogger, JsonLogger);
+export const LoggerLive = Logger.layer([JsonLogger]);

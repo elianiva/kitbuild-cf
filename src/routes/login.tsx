@@ -68,8 +68,8 @@ function LoginPage() {
 			password: "",
 		},
 		validators: {
-			onChange: Schema.standardSchemaV1(LoginSchema),
-			onSubmit: Schema.standardSchemaV1(LoginSchema),
+			onChange: Schema.toStandardSchemaV1(LoginSchema),
+			onSubmit: Schema.toStandardSchemaV1(LoginSchema),
 		},
 		onSubmit: async ({ value }) => {
 			setError(null);

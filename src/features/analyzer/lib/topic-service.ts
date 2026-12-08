@@ -2,23 +2,21 @@ import { and, eq, isNull } from "drizzle-orm";
 import { Effect, Schema } from "effect";
 
 import { randomString } from "@/lib/utils";
-import { NonEmpty } from "@/lib/validation-schemas";
+import { NonEmpty, optionalNullable } from "@/lib/validation-schemas";
 import { Database } from "@/server/db/client";
 import { topics } from "@/server/db/schema/app-schema";
 
 export const TopicSchema = Schema.Struct({
 	id: NonEmpty("Topic ID"),
 	title: NonEmpty("Title"),
-	description: Schema.optionalWith(Schema.NullOr(NonEmpty("Description")), {
-		exact: true,
-	}),
+	description: Schema.optionalKey(Schema.NullOr(NonEmpty("Description"))),
 });
 
 export type Topic = typeof TopicSchema.Type;
 
 export const CreateTopicInput = Schema.Struct({
 	title: NonEmpty("Title"),
-	description: Schema.optionalWith(NonEmpty("Description"), { nullable: true }),
+	description: optionalNullable(NonEmpty("Description")),
 });
 
 export type CreateTopicInput = typeof CreateTopicInput.Type;

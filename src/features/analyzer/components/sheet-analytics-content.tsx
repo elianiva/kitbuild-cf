@@ -1,9 +1,7 @@
-import { useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { PageHeader } from "@/components/page-header";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
 	Select,
@@ -54,7 +52,6 @@ const numericColumns = new Set([
 ]);
 
 export function SheetAnalyticsContent({ assignmentId }: SheetAnalyticsContentProps) {
-	const navigate = useNavigate();
 	const [selectedAssignmentId, setSelectedAssignmentId] = useState(assignmentId ?? "");
 	const { data: assignments, isLoading: isLoadingAssignments } = useRpcQuery({
 		...AnalyticsRpc.getTeacherAssignments(),
@@ -185,7 +182,13 @@ export function SheetAnalyticsContent({ assignmentId }: SheetAnalyticsContentPro
 										{columns.map((column) => (
 											<th
 												key={column}
-												className={"whitespace-nowrap border-r border-primary-foreground/20 px-3 py-2 " + (numericColumns.has(column) ? "text-right" : "text-left") + " font-medium"}
+												className={
+													"whitespace-nowrap border-r border-primary-foreground/20 px-3 py-2 " +
+													(numericColumns.has(column)
+														? "text-right"
+														: "text-left") +
+													" font-medium"
+												}
 											>
 												{column}
 											</th>
@@ -203,7 +206,13 @@ export function SheetAnalyticsContent({ assignmentId }: SheetAnalyticsContentPro
 											{row.map((cell, cellIndex) => (
 												<td
 													key={cellIndex}
-													className={"whitespace-nowrap border-b border-r px-3 py-2 tabular-nums " + (numericColumns.has(columns[cellIndex]) ? "text-right" : "text-left") + " text-foreground/90"}
+													className={
+														"whitespace-nowrap border-b border-r px-3 py-2 tabular-nums " +
+														(numericColumns.has(columns[cellIndex])
+															? "text-right"
+															: "text-left") +
+														" text-foreground/90"
+													}
 												>
 													{cell ?? "—"}
 												</td>

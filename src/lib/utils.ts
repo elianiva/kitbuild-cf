@@ -16,18 +16,14 @@ export class ParseJsonError extends Data.TaggedError("ParseJsonError")<{
 }> {}
 
 export function parseJson<A = unknown>(input: unknown): Effect.Effect<A, ParseJsonError, never>;
-export function parseJson<S extends Schema.Schema<any, any, any>>(
+export function parseJson<S extends Schema.Codec<any, any, any>>(
 	input: unknown,
 	schema: S,
-): Effect.Effect<
-	Schema.Schema.Type<S>,
-	ParseJsonError | Schema.Schema.Encoded<S>,
-	Schema.Schema.Context<S>
->;
+): Effect.Effect<S["Type"], ParseJsonError | Schema.SchemaError, S["DecodingServices"]>;
 
 export function parseJson(
 	input: unknown,
-	schema?: Schema.Schema<any, any, any>,
+	schema?: Schema.Codec<any, any, any>,
 ): Effect.Effect<any, any, any> {
 	return Effect.gen(function* () {
 		let parsed: unknown;
@@ -41,7 +37,7 @@ export function parseJson(
 		}
 
 		if (schema) {
-			const result = yield* Schema.decodeUnknown(schema)(parsed);
+			const result = yield* Schema.decodeUnknownEffect(schema)(parsed);
 			return result;
 		}
 		return parsed;
@@ -53,17 +49,17 @@ export function safeParseJson<A = unknown>(
 	defaultValue: A,
 ): Effect.Effect<A, never, never>;
 
-export function safeParseJson<S extends Schema.Schema<any, any, any>>(
+export function safeParseJson<S extends Schema.Codec<any, any, any>>(
 	input: unknown,
-	defaultValue: Schema.Schema.Type<S>,
+	defaultValue: S["Type"],
 	schema: S,
-): Effect.Effect<Schema.Schema.Type<S>, never, Schema.Schema.Context<S>>;
+): Effect.Effect<S["Type"], never, S["DecodingServices"]>;
 
-export function safeParseJson<S extends Schema.Schema<any, any, any>>(
+export function safeParseJson<S extends Schema.Codec<any, any, any>>(
 	input: unknown,
 	defaultValue: unknown,
 	schema?: S,
-): Effect.Effect<unknown, never, Schema.Schema.Context<S>> {
+): Effect.Effect<unknown, never, S["DecodingServices"]> {
 	const warn = (error: unknown) => {
 		const details =
 			error instanceof Error
@@ -77,7 +73,7 @@ export function safeParseJson<S extends Schema.Schema<any, any, any>>(
 	const withFallback = <A, E, R>(effect: Effect.Effect<A, E, R>): Effect.Effect<A, never, R> =>
 		effect.pipe(
 			Effect.tapError(warn),
-			Effect.orElse(() => Effect.succeed(defaultValue as A)),
+			Effect.catch(() => Effect.succeed(defaultValue as A)),
 		);
 
 	return schema ? withFallback(parseJson(input, schema)) : withFallback(parseJson(input));

@@ -68,9 +68,9 @@ const program = Effect.gen(function* () {
 }).pipe(
 	Effect.provide(
 		Layer.mergeAll(
-			Layer.provideMerge(Auth.Default, DatabaseLive),
-			RateLimiter.Default,
-			Logger.pretty,
+			Layer.provideMerge(Auth.layer, DatabaseLive),
+			RateLimiter.layer,
+			Logger.layer([Logger.consolePretty()]),
 		),
 	),
 );

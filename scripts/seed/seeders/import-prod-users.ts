@@ -286,4 +286,4 @@ const program = Effect.gen(function* () {
 	yield* Effect.log("\n=== Done ===");
 }).pipe(Effect.provide(Layer.merge(AppLayer, Logger.pretty)));
 
-void Effect.runPromise(program.pipe(Effect.catchAllDefect((d) => Effect.logError(String(d)))));
+void Effect.runPromise(program.pipe(Effect.catchDefect((d) => Effect.logError(String(d)))));

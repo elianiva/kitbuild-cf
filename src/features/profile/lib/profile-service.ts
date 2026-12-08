@@ -1,5 +1,5 @@
 import { and, eq, isNull } from "drizzle-orm";
-import { Data, Effect, Schema } from "effect";
+import { Data, Effect, Schema, Struct } from "effect";
 
 import { NonEmpty } from "@/lib/validation-schemas";
 import { Database } from "@/server/db/client";
@@ -8,18 +8,18 @@ import { user } from "@/server/db/schema/auth-schema";
 export const ProfileSchema = Schema.Struct({
 	name: NonEmpty("Name"),
 	age: Schema.NullOr(Schema.Number),
-	jlptLevel: Schema.Union(Schema.Literal("N5", "N4", "N3", "N2", "N1", "None")),
+	jlptLevel: Schema.Literals(["N5", "N4", "N3", "N2", "N1", "None"]),
 	japaneseLearningDuration: Schema.NullOr(Schema.Number),
 	previousJapaneseScore: Schema.NullOr(Schema.Number),
 	mediaConsumption: Schema.NullOr(Schema.Number),
 	motivation: Schema.NullOr(Schema.String),
 });
 
-export const JlptLevelSchema = Schema.Union(Schema.Literal("N5", "N4", "N3", "N2", "N1", "None"));
+export const JlptLevelSchema = Schema.Literals(["N5", "N4", "N3", "N2", "N1", "None"]);
 
 export type JlptLevel = typeof JlptLevelSchema.Type;
 
-export const UpdateProfileInput = Schema.partial(ProfileSchema);
+export const UpdateProfileInput = ProfileSchema.mapFields(Struct.map(Schema.optional));
 
 export type UpdateProfileInput = typeof UpdateProfileInput.Type;
 

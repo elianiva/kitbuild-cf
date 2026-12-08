@@ -1,6 +1,6 @@
 import { Data, Schema } from "effect";
 
-import { NonEmpty } from "@/lib/validation-schemas";
+import { NonEmpty, optionalNullable } from "@/lib/validation-schemas";
 
 export const WhitelistLookupInput = Schema.Struct({
 	studentId: NonEmpty("Student ID"),
@@ -17,7 +17,7 @@ export type WhitelistImportInput = typeof WhitelistImportInput.Type;
 export const WhitelistCsvRow = Schema.Struct({
 	studentId: NonEmpty("Student ID"),
 	name: NonEmpty("Name"),
-	cohortId: Schema.optionalWith(Schema.String, { nullable: true }),
+	cohortId: optionalNullable(Schema.String),
 });
 
 export type WhitelistCsvRow = typeof WhitelistCsvRow.Type;

@@ -38,7 +38,7 @@ export function NewTopicDialog() {
 			description: "",
 		},
 		validators: {
-			onSubmit: Schema.standardSchemaV1(TopicSchema),
+			onSubmit: Schema.toStandardSchemaV1(TopicSchema),
 		},
 		onSubmit: async ({ value }) => {
 			setError(null);

@@ -32,15 +32,15 @@ export const GetLearnerSummaryTextInput = Schema.Struct({
 
 export type GetLearnerSummaryTextInput = typeof GetLearnerSummaryTextInput.Type;
 
-export const MapStatusSchema = Schema.Union(
+export const MapStatusSchema = Schema.Union([
 	Schema.Literal("draft"),
 	Schema.Literal("submitted"),
 	Schema.Literal("graded"),
-);
+]);
 
 export const ExportAnalyticsDataInput = Schema.Struct({
 	analytics: Schema.Any,
-	format: Schema.Union(Schema.Literal("csv"), Schema.Literal("json")),
+	format: Schema.Union([Schema.Literal("csv"), Schema.Literal("json")]),
 });
 
 export type ExportAnalyticsDataInput = typeof ExportAnalyticsDataInput.Type;
@@ -82,7 +82,7 @@ export const LearnerAnalyticsSchema = Schema.Struct({
 	userEmail: Schema.String,
 	learnerMapId: Schema.String,
 	condition: Schema.optional(
-		Schema.Union(Schema.Literal("concept_map"), Schema.Literal("summarizing")),
+		Schema.Union([Schema.Literal("concept_map"), Schema.Literal("summarizing")]),
 	),
 	status: MapStatusSchema,
 	score: Schema.NullOr(Schema.Number),
@@ -104,11 +104,11 @@ export const LearnerAnalyticsSchema = Schema.Struct({
 
 export type LearnerAnalytics = typeof LearnerAnalyticsSchema.Type;
 
-export const GoalMapDirectionSchema = Schema.Union(
+export const GoalMapDirectionSchema = Schema.Union([
 	Schema.Literal("bi"),
 	Schema.Literal("uni"),
 	Schema.Literal("multi"),
-);
+]);
 
 export const GoalMapSchema = Schema.Struct({
 	id: Schema.String,
@@ -157,12 +157,12 @@ export const DiagnosisResultSchema = Schema.Struct({
 
 export const EdgeClassificationSchema = Schema.Struct({
 	edge: EdgeSchema,
-	type: Schema.Union(
+	type: Schema.Union([
 		Schema.Literal("correct"),
 		Schema.Literal("missing"),
 		Schema.Literal("excessive"),
 		Schema.Literal("neutral"),
-	),
+	]),
 });
 
 export const LearnerMapDetailsSchema = Schema.Struct({
@@ -188,7 +188,7 @@ export type LearnerSummaryText = typeof LearnerSummaryTextSchema.Type;
 export const ExportResultSchema = Schema.Struct({
 	filename: Schema.String,
 	data: Schema.String,
-	contentType: Schema.Union(Schema.Literal("text/csv"), Schema.Literal("application/json")),
+	contentType: Schema.Union([Schema.Literal("text/csv"), Schema.Literal("application/json")]),
 });
 
 export type ExportResult = typeof ExportResultSchema.Type;

@@ -1,8 +1,8 @@
 import { Data, Schema } from "effect";
 
-import { NonEmpty } from "@/lib/validation-schemas";
+import { NonEmpty, optionalDefault, optionalNullable } from "@/lib/validation-schemas";
 
-export const Role = Schema.Literal("teacher", "admin", "student");
+export const Role = Schema.Literals(["teacher", "admin", "student"]);
 
 export type Role = typeof Role.Type;
 
@@ -11,8 +11,8 @@ export const UserFilterInput = Schema.Struct({
 	role: Schema.optional(Role),
 	banned: Schema.optional(Schema.Boolean),
 	cohortId: Schema.optional(Schema.String),
-	page: Schema.optionalWith(Schema.Number, { default: () => 1 }),
-	pageSize: Schema.optionalWith(Schema.Number, { default: () => 20 }),
+	page: optionalDefault(Schema.Number, () => 1),
+	pageSize: optionalDefault(Schema.Number, () => 20),
 });
 
 export type UserFilterInput = typeof UserFilterInput.Type;
@@ -20,19 +20,14 @@ export type UserFilterInput = typeof UserFilterInput.Type;
 export const UpdateUserInput = Schema.Struct({
 	name: Schema.optional(NonEmpty("Name")),
 	email: Schema.optional(Schema.String),
-	studentId: Schema.optionalWith(Schema.String, { nullable: true }),
-	age: Schema.optionalWith(Schema.Number, { nullable: true }),
-	jlptLevel: Schema.optionalWith(
-		Schema.Union(Schema.Literal("N5", "N4", "N3", "N2", "N1", "None")),
-		{ nullable: true },
-	),
-	japaneseLearningDuration: Schema.optionalWith(Schema.Number, { nullable: true }),
-	previousJapaneseScore: Schema.optionalWith(Schema.Number, { nullable: true }),
-	mediaConsumption: Schema.optionalWith(Schema.Number, { nullable: true }),
-	motivation: Schema.optionalWith(Schema.String, { nullable: true }),
-	studyGroup: Schema.optionalWith(Schema.Union(Schema.Literal("experiment", "control")), {
-		nullable: true,
-	}),
+	studentId: optionalNullable(Schema.String),
+	age: optionalNullable(Schema.Number),
+	jlptLevel: optionalNullable(Schema.Literals(["N5", "N4", "N3", "N2", "N1", "None"])),
+	japaneseLearningDuration: optionalNullable(Schema.Number),
+	previousJapaneseScore: optionalNullable(Schema.Number),
+	mediaConsumption: optionalNullable(Schema.Number),
+	motivation: optionalNullable(Schema.String),
+	studyGroup: optionalNullable(Schema.Literals(["experiment", "control"])),
 });
 
 export type UpdateUserInput = typeof UpdateUserInput.Type;
@@ -48,7 +43,7 @@ export type BanUserInput = typeof BanUserInput.Type;
 export const BulkCohortAssignInput = Schema.Struct({
 	userIds: Schema.Array(Schema.String),
 	cohortId: Schema.String,
-	action: Schema.Literal("add", "remove"),
+	action: Schema.Literals(["add", "remove"]),
 });
 
 export type BulkCohortAssignInput = typeof BulkCohortAssignInput.Type;

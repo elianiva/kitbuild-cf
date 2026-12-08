@@ -26,12 +26,16 @@ export const SignUpSchema = Schema.Struct({
 	motivation: Schema.NullOr(Schema.String),
 	consentGiven: Schema.Boolean,
 }).pipe(
-	Schema.filter((data) => data.password === data.confirmPassword, {
-		message: () => "Passwords do not match",
-	}),
-	Schema.filter((data) => data.consentGiven === true, {
-		message: () => "You must give consent to participate in this research",
-	}),
+	Schema.check(
+		Schema.makeFilter((data) => data.password === data.confirmPassword, {
+			message: "Passwords do not match",
+		}),
+	),
+	Schema.check(
+		Schema.makeFilter((data) => data.consentGiven === true, {
+			message: "You must give consent to participate in this research",
+		}),
+	),
 );
 
 export type SignUpForm = typeof SignUpSchema.Type;

@@ -23,7 +23,7 @@ import {
 	logAndReturnDefect,
 } from "../rpc-helper";
 
-export const JlptLevelSchema = Schema.Union(Schema.Literal("N5", "N4", "N3", "N2", "N1", "None"));
+export const JlptLevelSchema = Schema.Literals(["N5", "N4", "N3", "N2", "N1", "None"]);
 
 export const SignUpInput = Schema.Struct({
 	studentId: NonEmpty("Student ID"),
@@ -37,9 +37,11 @@ export const SignUpInput = Schema.Struct({
 	motivation: Schema.NullOr(Schema.String),
 	consentGiven: Schema.Boolean,
 }).pipe(
-	Schema.filter((data) => data.consentGiven === true, {
-		message: () => "You must give consent to participate in this research",
-	}),
+	Schema.check(
+		Schema.makeFilter((data) => data.consentGiven === true, {
+			message: "You must give consent to participate in this research",
+		}),
+	),
 );
 
 export type SignUpInput = typeof SignUpInput.Type;
@@ -74,7 +76,7 @@ function getFriendlySignUpError(err: unknown): string {
 
 export const signUpRpc = createServerFn({ method: "POST" })
 	.middleware([authMiddlewareOptional])
-	.inputValidator((raw) => Schema.decodeUnknownSync(SignUpInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(SignUpInput)(raw))
 	.handler(({ data, context }) =>
 		AppRuntime.runPromise(
 			Effect.gen(function* () {
@@ -145,10 +147,10 @@ export const signUpRpc = createServerFn({ method: "POST" })
 						Rpc.err("This whitelist entry was already used."),
 					SignUpFailedError: (e) => Rpc.err(e.message),
 				}),
-				Effect.catchAll(logAndReturnError("signUp")),
-				Effect.catchAllDefect(logAndReturnDefect("signUp")),
+				Effect.catch(logAndReturnError("signUp")),
+				Effect.catchDefect(logAndReturnDefect("signUp")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
@@ -185,10 +187,10 @@ export const listCohortsRpc = createServerFn()
 			}).pipe(
 				Effect.withSpan("listCohorts"),
 				Effect.tapError(logRpcError("listCohorts")),
-				Effect.catchAll(logAndReturnError("listCohorts")),
-				Effect.catchAllDefect(logAndReturnDefect("listCohorts")),
+				Effect.catch(logAndReturnError("listCohorts")),
+				Effect.catchDefect(logAndReturnDefect("listCohorts")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);

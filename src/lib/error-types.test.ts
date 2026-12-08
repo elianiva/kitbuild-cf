@@ -1,4 +1,3 @@
-import { Data } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
@@ -12,8 +11,7 @@ import {
 	isValidationError,
 } from "./error-types";
 
-const taggedError = (tag: string, message?: string) =>
-	Data.tagged<{ _tag: string; message?: string }>(tag)({ message });
+const taggedError = (tag: string, message?: string) => ({ _tag: tag, message });
 
 describe("categorizeError", () => {
 	it("should categorize by known tag", () => {

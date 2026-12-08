@@ -8,15 +8,15 @@ import { LoggerLive } from "./logger";
 import { StorageService } from "./storage/storage-service";
 
 export const AppLayer = Layer.mergeAll(
-	Layer.provideMerge(Auth.Default, DatabaseLive),
-	StorageService.Default,
-	RateLimiter.Default,
+	Layer.provideMerge(Auth.layer, DatabaseLive),
+	StorageService.layer,
+	RateLimiter.layer,
 	LoggerLive,
 );
 
 export const AppLayerTest = Layer.mergeAll(
-	Layer.provideMerge(Auth.Default, DatabaseTest),
-	StorageService.Default,
-	RateLimiter.Default,
+	Layer.provideMerge(Auth.layer, DatabaseTest),
+	StorageService.layer,
+	RateLimiter.layer,
 	LoggerLive,
 );

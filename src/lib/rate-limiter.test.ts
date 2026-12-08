@@ -11,7 +11,7 @@ describe("RateLimiter", () => {
 			const rl = yield* RateLimiter;
 			return yield* rl.check("key1", 5, Duration.minutes(1));
 		});
-		expect(run(program.pipe(Effect.provide(RateLimiter.Default)))).toBe(true);
+		expect(run(program.pipe(Effect.provide(RateLimiter.layer)))).toBe(true);
 	});
 
 	it("should block requests over the limit within a window", () => {
@@ -27,7 +27,7 @@ describe("RateLimiter", () => {
 			const r6 = yield* rl.check("key2", 5, Duration.minutes(1));
 			return [r1, r2, r3, r4, r5, r6] as const;
 		});
-		const results = run(program.pipe(Effect.provide(RateLimiter.Default)));
+		const results = run(program.pipe(Effect.provide(RateLimiter.layer)));
 		expect(results.slice(0, 5)).toEqual([true, true, true, true, true]);
 		expect(results[5]).toBe(false);
 	});
@@ -36,14 +36,14 @@ describe("RateLimiter", () => {
 		const program = Effect.gen(function* () {
 			const rl = yield* RateLimiter;
 			// Exhaust key3
-			const _1 = yield* rl.check("key3", 2, Duration.minutes(1));
-			const _2 = yield* rl.check("key3", 2, Duration.minutes(1));
+			yield* rl.check("key3", 2, Duration.minutes(1));
+			yield* rl.check("key3", 2, Duration.minutes(1));
 			const _3 = yield* rl.check("key3", 2, Duration.minutes(1));
 			// key4 should still work
 			const r4 = yield* rl.check("key4", 2, Duration.minutes(1));
 			return [_3, r4] as const;
 		});
-		const results = run(program.pipe(Effect.provide(RateLimiter.Default)));
+		const results = run(program.pipe(Effect.provide(RateLimiter.layer)));
 		expect(results[0]).toBe(false);
 		expect(results[1]).toBe(true);
 	});
@@ -59,7 +59,7 @@ describe("RateLimiter", () => {
 			const r3 = yield* rl.check("key5", 1, Duration.millis(10));
 			return [r1, r2, r3] as const;
 		});
-		const results = await Effect.runPromise(program.pipe(Effect.provide(RateLimiter.Default)));
+		const results = await Effect.runPromise(program.pipe(Effect.provide(RateLimiter.layer)));
 		expect(results[0]).toBe(true);
 		expect(results[1]).toBe(false);
 		expect(results[2]).toBe(true);
@@ -74,7 +74,7 @@ describe("RateLimiter", () => {
 			const r4 = yield* rl.check("key6", 3, Duration.minutes(1));
 			return [r1, r2, r3, r4] as const;
 		});
-		const results = run(program.pipe(Effect.provide(RateLimiter.Default)));
+		const results = run(program.pipe(Effect.provide(RateLimiter.layer)));
 		expect(results).toEqual([true, true, true, false]);
 	});
 });

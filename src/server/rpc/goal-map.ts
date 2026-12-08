@@ -32,24 +32,24 @@ import {
 
 export const getGoalMapRpc = createServerFn()
 	.middleware([authMiddleware])
-	.inputValidator((raw) => Schema.decodeUnknownSync(GetGoalMapInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(GetGoalMapInput)(raw))
 	.handler(({ data }) =>
 		AppRuntime.runPromise(
 			getGoalMap(data).pipe(
 				Effect.map(Rpc.ok),
 				Effect.withSpan("getGoalMap"),
 				Effect.tapError(logRpcError("getGoalMap")),
-				Effect.catchAll(logAndReturnError("getGoalMap")),
-				Effect.catchAllDefect(logAndReturnDefect("getGoalMap")),
+				Effect.catch(logAndReturnError("getGoalMap")),
+				Effect.catchDefect(logAndReturnDefect("getGoalMap")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const saveGoalMapRpc = createServerFn({ method: "POST" })
 	.middleware([authMiddleware])
-	.inputValidator((raw) => Schema.decodeUnknownSync(SaveGoalMapInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(SaveGoalMapInput)(raw))
 	.handler(({ data, context }) =>
 		AppRuntime.runPromise(
 			saveGoalMap(context.user.id, data).pipe(
@@ -62,10 +62,10 @@ export const saveGoalMapRpc = createServerFn({ method: "POST" })
 					GoalMapAccessDeniedError: (e: { goalMapId: string }) =>
 						Rpc.forbidden(`Access denied to goal map ${e.goalMapId}`),
 				}),
-				Effect.catchAll(logAndReturnError("saveGoalMap")),
-				Effect.catchAllDefect(logAndReturnDefect("saveGoalMap")),
+				Effect.catch(logAndReturnError("saveGoalMap")),
+				Effect.catchDefect(logAndReturnDefect("saveGoalMap")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
@@ -78,34 +78,34 @@ export const listGoalMapsRpc = createServerFn()
 				Effect.map(Rpc.ok),
 				Effect.withSpan("listGoalMaps"),
 				Effect.tapError(logRpcError("listGoalMaps")),
-				Effect.catchAll(logAndReturnError("listGoalMaps")),
-				Effect.catchAllDefect(logAndReturnDefect("listGoalMaps")),
+				Effect.catch(logAndReturnError("listGoalMaps")),
+				Effect.catchDefect(logAndReturnDefect("listGoalMaps")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const listGoalMapsByTopicRpc = createServerFn()
 	.middleware([authMiddleware])
-	.inputValidator((raw) => Schema.decodeUnknownSync(ListGoalMapsByTopicInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(ListGoalMapsByTopicInput)(raw))
 	.handler(({ data }) =>
 		AppRuntime.runPromise(
 			listGoalMapsByTopic(data).pipe(
 				Effect.map(Rpc.ok),
 				Effect.withSpan("listGoalMapsByTopic"),
 				Effect.tapError(logRpcError("listGoalMapsByTopic")),
-				Effect.catchAll(logAndReturnError("listGoalMapsByTopic")),
-				Effect.catchAllDefect(logAndReturnDefect("listGoalMapsByTopic")),
+				Effect.catch(logAndReturnError("listGoalMapsByTopic")),
+				Effect.catchDefect(logAndReturnDefect("listGoalMapsByTopic")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const deleteGoalMapRpc = createServerFn({ method: "POST" })
 	.middleware([authMiddleware])
-	.inputValidator((raw) => Schema.decodeUnknownSync(DeleteGoalMapInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(DeleteGoalMapInput)(raw))
 	.handler(({ data, context }) =>
 		AppRuntime.runPromise(
 			deleteGoalMap(context.user.id, data).pipe(
@@ -117,17 +117,17 @@ export const deleteGoalMapRpc = createServerFn({ method: "POST" })
 					GoalMapAccessDeniedError: (e: { goalMapId: string }) =>
 						Rpc.forbidden(`Access denied to goal map ${e.goalMapId}`),
 				}),
-				Effect.catchAll(logAndReturnError("deleteGoalMap")),
-				Effect.catchAllDefect(logAndReturnDefect("deleteGoalMap")),
+				Effect.catch(logAndReturnError("deleteGoalMap")),
+				Effect.catchDefect(logAndReturnDefect("deleteGoalMap")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const updateMaterialRpc = createServerFn({ method: "POST" })
 	.middleware([authMiddleware])
-	.inputValidator((raw) => Schema.decodeUnknownSync(UpdateMaterialInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(UpdateMaterialInput)(raw))
 	.handler(({ data, context }) =>
 		AppRuntime.runPromise(
 			updateMaterial(context.user.id, data).pipe(
@@ -139,10 +139,10 @@ export const updateMaterialRpc = createServerFn({ method: "POST" })
 					GoalMapAccessDeniedError: (e: { goalMapId: string }) =>
 						Rpc.forbidden(`Access denied to goal map ${e.goalMapId}`),
 				}),
-				Effect.catchAll(logAndReturnError("updateMaterial")),
-				Effect.catchAllDefect(logAndReturnDefect("updateMaterial")),
+				Effect.catch(logAndReturnError("updateMaterial")),
+				Effect.catchDefect(logAndReturnDefect("updateMaterial")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);

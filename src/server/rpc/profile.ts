@@ -18,17 +18,17 @@ export const getMe = createServerFn()
 	.middleware([authMiddlewareOptional])
 	.handler(({ context }) =>
 		AppRuntime.runPromise(
-			Effect.fromNullable(context.user).pipe(
+			Effect.fromNullishOr(context.user).pipe(
 				Effect.map(Rpc.ok),
 				Effect.withSpan("getMe"),
-				Effect.catchAll(() => Rpc.notFound("User")),
+				Effect.catch(() => Rpc.notFound("User")),
 			),
 		),
 	);
 
 export const updateProfileRpc = createServerFn({ method: "POST" })
 	.middleware([authMiddleware])
-	.inputValidator((raw) => Schema.decodeUnknownSync(UpdateProfileInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(UpdateProfileInput)(raw))
 	.handler(({ data, context }) =>
 		AppRuntime.runPromise(
 			updateProfile(context.user.id, data).pipe(
@@ -38,10 +38,10 @@ export const updateProfileRpc = createServerFn({ method: "POST" })
 				Effect.catchTags({
 					UserNotFoundError: () => Rpc.notFound("User"),
 				}),
-				Effect.catchAll(logAndReturnError("updateProfile")),
-				Effect.catchAllDefect(logAndReturnDefect("updateProfile")),
+				Effect.catch(logAndReturnError("updateProfile")),
+				Effect.catchDefect(logAndReturnDefect("updateProfile")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);

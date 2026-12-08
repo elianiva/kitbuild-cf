@@ -95,7 +95,7 @@ export const getFormById = Effect.fn("getFormById")(function* (formId: string) {
 		{ concurrency: 10 },
 	);
 
-	return yield* Schema.encode(GetFormByIdOutputSchema)({
+	return yield* Schema.encodeEffect(GetFormByIdOutputSchema)({
 		form: {
 			...form,
 			createdAt: form.createdAt.getTime(),
@@ -497,7 +497,7 @@ export const getFormResponses = Effect.fn("getFormResponses")(function* (
 		),
 	);
 
-	return yield* Schema.encode(GetFormResponsesOutputSchema)({
+	return yield* Schema.encodeEffect(GetFormResponsesOutputSchema)({
 		responses: parsedResponses.map((r) => ({
 			...r,
 			submittedAt: r.submittedAt?.getTime() ?? null,

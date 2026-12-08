@@ -27,7 +27,7 @@ function parseUploadFormData(formData: FormData): UploadMaterialImageInput {
 
 export const uploadMaterialImageRpc = createServerFn({ method: "POST" })
 	.middleware([authMiddleware])
-	.inputValidator((data: unknown) => {
+	.validator((data: unknown) => {
 		if (!(data instanceof FormData)) {
 			throw new Error("Expected FormData");
 		}
@@ -46,16 +46,16 @@ export const uploadMaterialImageRpc = createServerFn({ method: "POST" })
 						Rpc.err(`Invalid file type: ${e.type}. Allowed: ${e.allowed.join(", ")}`),
 					FileTooLargeError: (e) =>
 						Rpc.err(`File too large: ${e.size} bytes. Max: ${e.maxSize} bytes`),
-					UnknownException: () => Rpc.err("Failed to upload image"),
+					UnknownError: () => Rpc.err("Failed to upload image"),
 				}),
-				Effect.catchAll((error) =>
+				Effect.catch((error) =>
 					Effect.gen(function* () {
 						yield* Effect.logError("Upload failed", error);
 						return yield* Rpc.err("Failed to upload image", undefined, error);
 					}),
 				),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		);
 	});

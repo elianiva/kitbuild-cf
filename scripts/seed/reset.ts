@@ -94,7 +94,7 @@ function resetTable(table: string) {
 		yield* Effect.log(`  ✓ truncated ${table}`);
 	}).pipe(
 		Effect.tapError((error) => Effect.log(`  ✗ failed to truncate ${table}: ${String(error)}`)),
-		Effect.catchAll(() => Effect.void),
+		Effect.catch(() => Effect.void),
 	);
 }
 
@@ -130,7 +130,7 @@ const program = Effect.gen(function* () {
 	}
 
 	return { mode, tablesCleared: tables.length };
-}).pipe(Effect.provide(Layer.merge(AppLayer, Logger.pretty)));
+}).pipe(Effect.provide(Layer.merge(AppLayer, Logger.layer([Logger.consolePretty()]))));
 
 // Show help if requested
 if (process.argv.includes("--help") || process.argv.includes("-h")) {

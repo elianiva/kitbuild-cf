@@ -25,7 +25,7 @@ import {
 
 export const getWhitelistEntryRpc = createServerFn()
 	.middleware([authMiddleware])
-	.inputValidator((raw) => Schema.decodeUnknownSync(WhitelistLookupInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(WhitelistLookupInput)(raw))
 	.handler(({ data }) =>
 		AppRuntime.runPromise(
 			getWhitelistEntryByStudentId(data.studentId).pipe(
@@ -35,10 +35,10 @@ export const getWhitelistEntryRpc = createServerFn()
 				Effect.catchTags({
 					WhitelistNotFoundError: () => Rpc.notFound("Whitelist entry"),
 				}),
-				Effect.catchAll(logAndReturnError("getWhitelistEntry")),
-				Effect.catchAllDefect(logAndReturnDefect("getWhitelistEntry")),
+				Effect.catch(logAndReturnError("getWhitelistEntry")),
+				Effect.catchDefect(logAndReturnDefect("getWhitelistEntry")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
@@ -51,34 +51,34 @@ export const listUnregisteredWhitelistRpc = createServerFn()
 				Effect.map(Rpc.ok),
 				Effect.withSpan("listUnregisteredWhitelist"),
 				Effect.tapError(logRpcError("listUnregisteredWhitelist")),
-				Effect.catchAll(logAndReturnError("listUnregisteredWhitelist")),
-				Effect.catchAllDefect(logAndReturnDefect("listUnregisteredWhitelist")),
+				Effect.catch(logAndReturnError("listUnregisteredWhitelist")),
+				Effect.catchDefect(logAndReturnDefect("listUnregisteredWhitelist")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const deleteWhitelistEntryRpc = createServerFn({ method: "POST" })
 	.middleware([requireRoleMiddleware("admin")])
-	.inputValidator((raw) => Schema.decodeUnknownSync(Schema.Struct({ id: Schema.String }))(raw))
+	.validator((raw) => Schema.decodeUnknownSync(Schema.Struct({ id: Schema.String }))(raw))
 	.handler(({ data }) =>
 		AppRuntime.runPromise(
 			deleteWhitelistEntry(data.id).pipe(
 				Effect.map(Rpc.ok),
 				Effect.withSpan("deleteWhitelistEntry"),
 				Effect.tapError(logRpcError("deleteWhitelistEntry")),
-				Effect.catchAll(logAndReturnError("deleteWhitelistEntry")),
-				Effect.catchAllDefect(logAndReturnDefect("deleteWhitelistEntry")),
+				Effect.catch(logAndReturnError("deleteWhitelistEntry")),
+				Effect.catchDefect(logAndReturnDefect("deleteWhitelistEntry")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const importWhitelistCsvRpc = createServerFn({ method: "POST" })
 	.middleware([requireRoleMiddleware("admin")])
-	.inputValidator((raw) => Schema.decodeUnknownSync(WhitelistImportInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(WhitelistImportInput)(raw))
 	.handler(({ data }) =>
 		AppRuntime.runPromise(
 			importWhitelistCsv(data.csvText).pipe(
@@ -88,10 +88,10 @@ export const importWhitelistCsvRpc = createServerFn({ method: "POST" })
 				Effect.catchTags({
 					WhitelistImportFailedError: (e) => Rpc.err(e.message),
 				}),
-				Effect.catchAll(logAndReturnError("importWhitelistCsv")),
-				Effect.catchAllDefect(logAndReturnDefect("importWhitelistCsv")),
+				Effect.catch(logAndReturnError("importWhitelistCsv")),
+				Effect.catchDefect(logAndReturnDefect("importWhitelistCsv")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);

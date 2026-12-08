@@ -1,7 +1,7 @@
 import { and, eq, inArray, isNull, or } from "drizzle-orm";
 import { Data, Effect, Schema } from "effect";
 
-import { NonEmpty } from "@/lib/validation-schemas";
+import { NonEmpty, optionalDefault, optionalNullable } from "@/lib/validation-schemas";
 import { Database } from "@/server/db/client";
 import { assignmentTargets, assignments } from "@/server/db/schema/app-schema";
 import { cohortMembers, user as users } from "@/server/db/schema/auth-schema";
@@ -18,14 +18,14 @@ export const FORM_TYPES = [
 export type FormType = (typeof FORM_TYPES)[number];
 
 /** Schema for form type validation */
-export const FormTypeSchema = Schema.Union(...FORM_TYPES.map((t) => Schema.Literal(t)));
+export const FormTypeSchema = Schema.Union(FORM_TYPES.map((t) => Schema.Literal(t)));
 
 export const FORM_AUDIENCES = ["all", "experiment", "control"] as const;
 
 export type FormAudience = (typeof FORM_AUDIENCES)[number];
 
 export const FormAudienceSchema = Schema.Union(
-	...FORM_AUDIENCES.map((audience) => Schema.Literal(audience)),
+	FORM_AUDIENCES.map((audience) => Schema.Literal(audience)),
 );
 
 export const MaterialImageSchema = Schema.Struct({
@@ -41,7 +41,7 @@ export type MaterialImage = typeof MaterialImageSchema.Type;
 
 export const ReadingMaterialSectionSchema = Schema.Struct({
 	id: NonEmpty("Reading material section ID"),
-	title: Schema.optionalWith(Schema.String, { nullable: true }),
+	title: optionalNullable(Schema.String),
 	startQuestion: Schema.Int,
 	endQuestion: Schema.Int,
 	content: NonEmpty("Reading material content"),
@@ -278,15 +278,12 @@ export type GetFormByIdInput = typeof GetFormByIdInput.Type;
 
 export const UpdateFormInput = Schema.Struct({
 	formId: NonEmpty("Form ID"),
-	title: Schema.optionalWith(NonEmpty("Title"), { nullable: true }),
-	description: Schema.optionalWith(Schema.String, { nullable: true }),
-	type: Schema.optionalWith(FormTypeSchema, { nullable: true }),
-	audience: Schema.optionalWith(FormAudienceSchema, { nullable: true }),
-	status: Schema.optionalWith(
-		Schema.Union(Schema.Literal("draft"), Schema.Literal("published")),
-		{ nullable: true },
-	),
-	readingMaterialSections: Schema.optionalWith(ReadingMaterialSections, { nullable: true }),
+	title: optionalNullable(NonEmpty("Title")),
+	description: optionalNullable(Schema.String),
+	type: optionalNullable(FormTypeSchema),
+	audience: optionalNullable(FormAudienceSchema),
+	status: optionalNullable(Schema.Union([Schema.Literal("draft"), Schema.Literal("published")])),
+	readingMaterialSections: optionalNullable(ReadingMaterialSections),
 });
 
 export type UpdateFormInput = typeof UpdateFormInput.Type;
@@ -299,12 +296,10 @@ export type GetQuestionByIdInput = typeof GetQuestionByIdInput.Type;
 
 export const CreateFormInput = Schema.Struct({
 	title: NonEmpty("Title"),
-	description: Schema.optionalWith(NonEmpty("Description"), {
-		nullable: true,
-	}),
-	type: Schema.optionalWith(FormTypeSchema, { nullable: true }),
-	audience: Schema.optionalWith(FormAudienceSchema, { default: () => "all" }),
-	readingMaterialSections: Schema.optionalWith(ReadingMaterialSections, { nullable: true }),
+	description: optionalNullable(NonEmpty("Description")),
+	type: optionalNullable(FormTypeSchema),
+	audience: optionalDefault(FormAudienceSchema, () => "all" as const),
+	readingMaterialSections: optionalNullable(ReadingMaterialSections),
 });
 
 export type CreateFormInput = typeof CreateFormInput.Type;
@@ -312,16 +307,16 @@ export type CreateFormInput = typeof CreateFormInput.Type;
 export const SubmitFormResponseInput = Schema.Struct({
 	formId: NonEmpty("Form ID"),
 	userId: NonEmpty("User ID"),
-	answers: Schema.Record({ key: Schema.String, value: Schema.String }),
-	timeSpentSeconds: Schema.optionalWith(Schema.Int, { nullable: true }),
+	answers: Schema.Record(Schema.String, Schema.String),
+	timeSpentSeconds: optionalNullable(Schema.Int),
 });
 
 export type SubmitFormResponseInput = typeof SubmitFormResponseInput.Type;
 
 export const GetFormResponsesInput = Schema.Struct({
 	formId: NonEmpty("Form ID"),
-	page: Schema.optionalWith(Schema.Number, { default: () => 1 }),
-	limit: Schema.optionalWith(Schema.Number, { default: () => 20 }),
+	page: optionalDefault(Schema.Number, () => 1),
+	limit: optionalDefault(Schema.Number, () => 20),
 });
 
 export type GetFormResponsesInput = {
@@ -356,7 +351,7 @@ export type McqOptions = typeof McqOptions.Type;
 export const LikertOptions = Schema.Struct({
 	type: Schema.Literal("likert"),
 	scaleSize: Schema.Int,
-	labels: Schema.Record({ key: Schema.String, value: Schema.String }),
+	labels: Schema.Record(Schema.String, Schema.String),
 });
 
 export type LikertOptions = typeof LikertOptions.Type;
@@ -370,7 +365,7 @@ export const TextOptions = Schema.Struct({
 
 export type TextOptions = typeof TextOptions.Type;
 
-export const QuestionOptions = Schema.Union(McqOptions, LikertOptions, TextOptions);
+export const QuestionOptions = Schema.Union([McqOptions, LikertOptions, TextOptions]);
 
 // Student-facing question options (strips correctOptionIds from MCQ)
 export const StudentMcqOptions = Schema.Struct({
@@ -386,14 +381,14 @@ export const StudentMcqOptions = Schema.Struct({
 
 export type StudentMcqOptions = typeof StudentMcqOptions.Type;
 
-export const StudentQuestionOptions = Schema.Union(StudentMcqOptions, LikertOptions, TextOptions);
+export const StudentQuestionOptions = Schema.Union([StudentMcqOptions, LikertOptions, TextOptions]);
 
 export const CreateQuestionInput = Schema.Struct({
 	formId: NonEmpty("Form ID"),
-	type: Schema.Union(Schema.Literal("mcq"), Schema.Literal("likert"), Schema.Literal("text")),
+	type: Schema.Union([Schema.Literal("mcq"), Schema.Literal("likert"), Schema.Literal("text")]),
 	questionText: NonEmpty("Question text"),
-	options: Schema.optionalWith(QuestionOptions, { nullable: true }),
-	required: Schema.optionalWith(Schema.Boolean, { default: () => true }),
+	options: optionalNullable(QuestionOptions),
+	required: optionalDefault(Schema.Boolean, () => true),
 });
 
 export type CreateQuestionInput = typeof CreateQuestionInput.Type;
@@ -404,9 +399,9 @@ export class QuestionNotFoundError extends Data.TaggedError("QuestionNotFoundErr
 
 export const UpdateQuestionInput = Schema.Struct({
 	questionId: NonEmpty("Question ID"),
-	questionText: Schema.optionalWith(NonEmpty("Question text"), { nullable: true }),
-	options: Schema.optionalWith(QuestionOptions, { nullable: true }),
-	required: Schema.optionalWith(Schema.Boolean, { nullable: true }),
+	questionText: optionalNullable(NonEmpty("Question text")),
+	options: optionalNullable(QuestionOptions),
+	required: optionalNullable(Schema.Boolean),
 });
 
 export type UpdateQuestionInput = typeof UpdateQuestionInput.Type;
@@ -416,16 +411,16 @@ export const FormOutputSchema = Schema.Struct({
 	id: Schema.String,
 	title: Schema.String,
 	description: Schema.NullOr(Schema.String),
-	type: Schema.Union(
+	type: Schema.Union([
 		Schema.Literal("pre_test"),
 		Schema.Literal("post_test"),
 		Schema.Literal("delayed_test"),
 		Schema.Literal("registration"),
 		Schema.Literal("questionnaire"),
 		Schema.Literal("tam"),
-	),
+	]),
 	audience: FormAudienceSchema,
-	status: Schema.Union(Schema.Literal("draft"), Schema.Literal("published")),
+	status: Schema.Union([Schema.Literal("draft"), Schema.Literal("published")]),
 	readingMaterialSections: Schema.NullOr(ReadingMaterialSections),
 	createdBy: Schema.String,
 	createdAt: Schema.Number,
@@ -435,7 +430,7 @@ export const FormOutputSchema = Schema.Struct({
 export const QuestionOutputSchema = Schema.Struct({
 	id: Schema.String,
 	formId: Schema.String,
-	type: Schema.Union(Schema.Literal("mcq"), Schema.Literal("likert"), Schema.Literal("text")),
+	type: Schema.Union([Schema.Literal("mcq"), Schema.Literal("likert"), Schema.Literal("text")]),
 	questionText: Schema.String,
 	options: Schema.NullOr(QuestionOptions),
 	orderIndex: Schema.Number,
@@ -448,7 +443,7 @@ export const QuestionOutputSchema = Schema.Struct({
 export const StudentQuestionOutputSchema = Schema.Struct({
 	id: Schema.String,
 	formId: Schema.String,
-	type: Schema.Union(Schema.Literal("mcq"), Schema.Literal("likert"), Schema.Literal("text")),
+	type: Schema.Union([Schema.Literal("mcq"), Schema.Literal("likert"), Schema.Literal("text")]),
 	questionText: Schema.String,
 	options: Schema.NullOr(StudentQuestionOptions),
 	orderIndex: Schema.Number,
@@ -463,7 +458,7 @@ export const StudentFormSubmissionSchema = Schema.Struct({
 	score: Schema.NullOr(Schema.Number),
 	correctCount: Schema.Number,
 	totalQuestions: Schema.Number,
-	answers: Schema.Record({ key: Schema.String, value: Schema.Any }),
+	answers: Schema.Record(Schema.String, Schema.Any),
 });
 
 export const GetStudentFormByIdOutputSchema = Schema.Struct({
@@ -484,7 +479,7 @@ export const FormResponseOutputSchema = Schema.Struct({
 	id: Schema.String,
 	formId: Schema.String,
 	userId: Schema.String,
-	answers: Schema.Record({ key: Schema.String, value: Schema.Any }),
+	answers: Schema.Record(Schema.String, Schema.Any),
 	submittedAt: Schema.NullOr(Schema.Number),
 	timeSpentSeconds: Schema.NullOr(Schema.Number),
 	score: Schema.NullOr(Schema.Number),

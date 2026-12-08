@@ -42,17 +42,17 @@ export const listStudentAssignmentsRpc = createServerFn()
 				Effect.map(Rpc.ok),
 				Effect.withSpan("listStudentAssignments"),
 				Effect.tapError(logRpcError("listStudentAssignments")),
-				Effect.catchAll(logAndReturnError("listStudentAssignments")),
-				Effect.catchAllDefect(logAndReturnDefect("listStudentAssignments")),
+				Effect.catch(logAndReturnError("listStudentAssignments")),
+				Effect.catchDefect(logAndReturnDefect("listStudentAssignments")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const getAssignmentForStudentRpc = createServerFn()
 	.middleware([authMiddleware])
-	.inputValidator((raw) => Schema.decodeUnknownSync(GetAssignmentForStudentInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(GetAssignmentForStudentInput)(raw))
 	.handler(({ data, context }) =>
 		AppRuntime.runPromise(
 			getAssignmentForStudent(context.user.id, data).pipe(
@@ -62,17 +62,17 @@ export const getAssignmentForStudentRpc = createServerFn()
 				Effect.catchTags({
 					AccessDeniedError: () => Rpc.forbidden("Access denied"),
 				}),
-				Effect.catchAll(logAndReturnError("getAssignmentForStudent")),
-				Effect.catchAllDefect(logAndReturnDefect("getAssignmentForStudent")),
+				Effect.catch(logAndReturnError("getAssignmentForStudent")),
+				Effect.catchDefect(logAndReturnDefect("getAssignmentForStudent")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const saveLearnerMapRpc = createServerFn({ method: "POST" })
 	.middleware([authMiddleware])
-	.inputValidator((raw) => Schema.decodeUnknownSync(SaveLearnerMapInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(SaveLearnerMapInput)(raw))
 	.handler(({ data, context }) =>
 		AppRuntime.runPromise(
 			saveLearnerMap(context.user.id, data).pipe(
@@ -84,17 +84,17 @@ export const saveLearnerMapRpc = createServerFn({ method: "POST" })
 					AccessDeniedError: () => Rpc.forbidden("Access denied"),
 					LearnerMapAlreadySubmittedError: () => Rpc.err("Cannot edit submitted map"),
 				}),
-				Effect.catchAll(logAndReturnError("saveLearnerMap")),
-				Effect.catchAllDefect(logAndReturnDefect("saveLearnerMap")),
+				Effect.catch(logAndReturnError("saveLearnerMap")),
+				Effect.catchDefect(logAndReturnDefect("saveLearnerMap")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const submitLearnerMapRpc = createServerFn({ method: "POST" })
 	.middleware([authMiddleware])
-	.inputValidator((raw) => Schema.decodeUnknownSync(SubmitLearnerMapInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(SubmitLearnerMapInput)(raw))
 	.handler(({ data, context }) =>
 		AppRuntime.runPromise(
 			submitLearnerMap(context.user.id, data).pipe(
@@ -108,34 +108,34 @@ export const submitLearnerMapRpc = createServerFn({ method: "POST" })
 					AssignmentNotFoundError: () => Rpc.notFound("Assignment"),
 					AccessDeniedError: () => Rpc.forbidden("Access denied"),
 				}),
-				Effect.catchAll(logAndReturnError("submitLearnerMap")),
-				Effect.catchAllDefect(logAndReturnDefect("submitLearnerMap")),
+				Effect.catch(logAndReturnError("submitLearnerMap")),
+				Effect.catchDefect(logAndReturnDefect("submitLearnerMap")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const getDiagnosisRpc = createServerFn()
 	.middleware([authMiddleware])
-	.inputValidator((raw) => Schema.decodeUnknownSync(GetDiagnosisInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(GetDiagnosisInput)(raw))
 	.handler(({ data, context }) =>
 		AppRuntime.runPromise(
 			getDiagnosis(context.user.id, data).pipe(
 				Effect.map(Rpc.ok),
 				Effect.withSpan("getDiagnosis"),
 				Effect.tapError(logRpcError("getDiagnosis")),
-				Effect.catchAll(logAndReturnError("getDiagnosis")),
-				Effect.catchAllDefect(logAndReturnDefect("getDiagnosis")),
+				Effect.catch(logAndReturnError("getDiagnosis")),
+				Effect.catchDefect(logAndReturnDefect("getDiagnosis")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const startNewAttemptRpc = createServerFn({ method: "POST" })
 	.middleware([authMiddleware])
-	.inputValidator((raw) => Schema.decodeUnknownSync(StartNewAttemptInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(StartNewAttemptInput)(raw))
 	.handler(({ data, context }) =>
 		AppRuntime.runPromise(
 			startNewAttempt(context.user.id, data).pipe(
@@ -147,34 +147,34 @@ export const startNewAttemptRpc = createServerFn({ method: "POST" })
 					PreviousAttemptNotSubmittedError: () =>
 						Rpc.err("Previous attempt not submitted"),
 				}),
-				Effect.catchAll(logAndReturnError("startNewAttempt")),
-				Effect.catchAllDefect(logAndReturnDefect("startNewAttempt")),
+				Effect.catch(logAndReturnError("startNewAttempt")),
+				Effect.catchDefect(logAndReturnDefect("startNewAttempt")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const getPeerStatsRpc = createServerFn()
 	.middleware([authMiddleware])
-	.inputValidator((raw) => Schema.decodeUnknownSync(GetPeerStatsInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(GetPeerStatsInput)(raw))
 	.handler(({ data, context }) =>
 		AppRuntime.runPromise(
 			getPeerStats(context.user.id, data).pipe(
 				Effect.map(Rpc.ok),
 				Effect.withSpan("getPeerStats"),
 				Effect.tapError(logRpcError("getPeerStats")),
-				Effect.catchAll(logAndReturnError("getPeerStats")),
-				Effect.catchAllDefect(logAndReturnDefect("getPeerStats")),
+				Effect.catch(logAndReturnError("getPeerStats")),
+				Effect.catchDefect(logAndReturnDefect("getPeerStats")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
 
 export const submitControlTextRpc = createServerFn({ method: "POST" })
 	.middleware([authMiddleware])
-	.inputValidator((raw) => Schema.decodeUnknownSync(SubmitControlTextInput)(raw))
+	.validator((raw) => Schema.decodeUnknownSync(SubmitControlTextInput)(raw))
 	.handler(({ data, context }) =>
 		AppRuntime.runPromise(
 			submitControlText(context.user.id, data).pipe(
@@ -186,10 +186,10 @@ export const submitControlTextRpc = createServerFn({ method: "POST" })
 					LearnerMapAlreadySubmittedError: () => Rpc.err("Already submitted"),
 					AccessDeniedError: () => Rpc.forbidden("Access denied"),
 				}),
-				Effect.catchAll(logAndReturnError("submitControlText")),
-				Effect.catchAllDefect(logAndReturnDefect("submitControlText")),
+				Effect.catch(logAndReturnError("submitControlText")),
+				Effect.catchDefect(logAndReturnDefect("submitControlText")),
 				Effect.timeout(TIMEOUT_DURATION),
-				Effect.catchTag("TimeoutException", () => Rpc.err("Request timed out", "TIMEOUT")),
+				Effect.catchTag("TimeoutError", () => Rpc.err("Request timed out", "TIMEOUT")),
 			),
 		),
 	);
