@@ -2,7 +2,8 @@ import { mutationOptions, queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 import { Effect, Schema } from "effect";
 
-import { UpdateProfileInput, updateProfile } from "@/features/profile/lib/profile-service";
+import { updateProfile } from "@/features/profile/lib/profile-service";
+import { UpdateProfileInput } from "@/features/profile/lib/profile-service.shared";
 import { authMiddleware, authMiddlewareOptional } from "@/middlewares/auth";
 
 import { AppRuntime } from "../app-runtime";

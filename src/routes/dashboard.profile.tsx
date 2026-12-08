@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Guard } from "@/features/auth/components/Guard";
-import { JlptLevel, ProfileSchema } from "@/features/profile/lib/profile-service";
+import { JlptLevel, ProfileSchema } from "@/features/profile/lib/profile-service.shared";
 import { useRpcMutation, useRpcQuery } from "@/hooks/use-rpc-query";
 import { authClient } from "@/lib/auth-client";
 import { getMe, ProfileRpc } from "@/server/rpc/profile";

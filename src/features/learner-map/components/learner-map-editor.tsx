@@ -2,10 +2,10 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, getRouteApi } from "@tanstack/react-router";
 import { useMachine } from "@xstate/react";
 import type { Connection, NodeMouseHandler } from "@xyflow/react";
-import { applyNodeChanges, applyEdgeChanges, ReactFlowProvider, useReactFlow } from "@xyflow/react";
+import { ReactFlowProvider, useReactFlow } from "@xyflow/react";
 
 import "@xyflow/react/dist/style.css";
-import type { EdgeChange, NodeChange } from "@xyflow/react";
+import type { EdgeChangeset, NodeChangeset } from "@xyflow/react";
 import { AlertCircle, BookOpenIcon, InfoIcon, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
@@ -144,18 +144,18 @@ export function LearnerMapEditor() {
 	}, [nodes, edges, assignmentId, saveMutation, submitMutation, queryClient, navigate, send]);
 
 	const onNodesChange = useCallback(
-		(changes: NodeChange<Node>[]) => {
+		(changes: NodeChangeset<Node>) => {
 			if (isSubmitted) return;
-			const next = applyNodeChanges(filterSelectChanges(changes), nodes);
+			const next = filterSelectChanges(changes).applyTo(nodes);
 			send({ type: "SET_NODES", nodes: next });
 		},
 		[nodes, isSubmitted, send],
 	);
 
 	const onEdgesChange = useCallback(
-		(changes: EdgeChange<Edge>[]) => {
+		(changes: EdgeChangeset<Edge>) => {
 			if (isSubmitted) return;
-			const next = applyEdgeChanges(changes, edges);
+			const next = changes.applyTo(edges);
 			send({ type: "SET_EDGES", edges: next });
 		},
 		[edges, isSubmitted, send],

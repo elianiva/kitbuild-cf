@@ -1,4 +1,4 @@
-import type { NodeChange } from "@xyflow/react";
+import type { NodeChangeset } from "@xyflow/react";
 
 import type { Edge, Node } from "@/features/learner-map/lib/comparator";
 
@@ -34,6 +34,7 @@ export function canRedo(ctx: GraphContext) {
 }
 
 // ── ReactFlow change helpers (component layer) ────────────
-export function filterSelectChanges(changes: NodeChange<Node>[]): NodeChange<Node>[] {
-	return changes.filter((c) => c.type !== "select");
+export function filterSelectChanges(changes: NodeChangeset<Node>): NodeChangeset<Node> {
+	for (const change of changes.getByType("select")) changes.remove(change);
+	return changes;
 }

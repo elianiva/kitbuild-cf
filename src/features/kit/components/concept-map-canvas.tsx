@@ -1,8 +1,8 @@
 import type {
 	Connection,
-	EdgeChange,
+	EdgeChangeset,
 	EdgeMouseHandler,
-	NodeChange,
+	NodeChangeset,
 	NodeMouseHandler,
 } from "@xyflow/react";
 import { ConnectionMode, ReactFlow, useReactFlow } from "@xyflow/react";
@@ -22,9 +22,9 @@ export type ConceptMapCanvasProps = {
 	/** Current edges in the graph */
 	edges: Edge[];
 	/** Called when nodes change (move, select, delete, resize) */
-	onNodesChange: (changes: NodeChange<Node>[]) => void;
+	onNodesChange: (changes: NodeChangeset<Node>) => void;
 	/** Called when edges change (select, delete) */
-	onEdgesChange: (changes: EdgeChange<Edge>[]) => void;
+	onEdgesChange: (changes: EdgeChangeset<Edge>) => void;
 	/** Called when a new connection/edge is created */
 	onConnect: (params: Connection) => void;
 	/** Called when connection drag ends (successfully or not) */
@@ -89,7 +89,7 @@ export function ConceptMapCanvas({
 
 	// Wrapper to handle read-only state
 	const handleNodesChange = useCallback(
-		(changes: NodeChange<Node>[]) => {
+		(changes: NodeChangeset<Node>) => {
 			if (readOnly) return;
 			onNodesChange(changes);
 		},
@@ -97,7 +97,7 @@ export function ConceptMapCanvas({
 	);
 
 	const handleEdgesChange = useCallback(
-		(changes: EdgeChange<Edge>[]) => {
+		(changes: EdgeChangeset<Edge>) => {
 			if (readOnly) return;
 			onEdgesChange(changes);
 		},

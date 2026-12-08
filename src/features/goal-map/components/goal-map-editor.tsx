@@ -1,7 +1,7 @@
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import { useMachine } from "@xstate/react";
 import type { Connection, NodeMouseHandler } from "@xyflow/react";
-import { applyEdgeChanges, applyNodeChanges, ReactFlowProvider, useReactFlow } from "@xyflow/react";
+import { ReactFlowProvider, useReactFlow } from "@xyflow/react";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { Suspense, useCallback, useEffect, lazy } from "react";
 
@@ -133,17 +133,17 @@ export function GoalMapEditor() {
 
 	// ── Graph change handlers ─────────────────────────────────
 	const onNodesChange = useCallback(
-		(changes: import("@xyflow/react").NodeChange<Node>[]) => {
+		(changes: import("@xyflow/react").NodeChangeset<Node>) => {
 			const filtered = filterSelectChanges(changes);
-			const next = applyNodeChanges(filtered, stableNodes);
+			const next = filtered.applyTo(stableNodes);
 			send({ type: "SET_NODES", nodes: next });
 		},
 		[stableNodes, send],
 	);
 
 	const onEdgesChange = useCallback(
-		(changes: import("@xyflow/react").EdgeChange<Edge>[]) => {
-			const next = applyEdgeChanges(changes, stableEdges);
+		(changes: import("@xyflow/react").EdgeChangeset<Edge>) => {
+			const next = changes.applyTo(stableEdges);
 			send({ type: "SET_EDGES", edges: next });
 		},
 		[stableEdges, send],

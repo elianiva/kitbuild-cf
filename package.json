@@ -87,7 +87,7 @@
 		"@tiptap/react": "^3.35.2",
 		"@tiptap/starter-kit": "^3.35.2",
 		"@xstate/react": "^6.1.0",
-		"@xyflow/react": "^12.12.1",
+		"@xyflow/react": "^13.0.3",
 		"better-auth": "^1.7.30",
 		"class-variance-authority": "^0.7.1",
 		"clsx": "^2.1.1",

@@ -1,4 +1,4 @@
-import type { NodeChange } from "@xyflow/react";
+import { NodeChangeset } from "@xyflow/react";
 import { describe, expect, it } from "vite-plus/test";
 
 import type { Node, Edge } from "@/features/learner-map/lib/comparator";
@@ -104,7 +104,7 @@ describe("filterSelectChanges", () => {
 			{ type: "select" as const, item: { id: "1" }, selected: true },
 			{ type: "position" as const, item: { id: "1" }, position: { x: 10, y: 10 } },
 		];
-		const result = filterSelectChanges(changes as unknown as NodeChange[]);
+		const result = filterSelectChanges(new NodeChangeset(changes as never)).toArray();
 		expect(result).toHaveLength(2);
 		expect(result.every((c) => c.type !== "select")).toBe(true);
 	});
@@ -114,7 +114,7 @@ describe("filterSelectChanges", () => {
 			{ type: "select" as const, item: { id: "1" }, selected: true },
 			{ type: "select" as const, item: { id: "2" }, selected: false },
 		];
-		expect(filterSelectChanges(changes as unknown as NodeChange[])).toEqual([]);
+		expect(filterSelectChanges(new NodeChangeset(changes as never)).toArray()).toEqual([]);
 	});
 
 	it("should return all changes when none are selects", () => {
@@ -122,11 +122,11 @@ describe("filterSelectChanges", () => {
 			{ type: "add" as const, item: { id: "1" } },
 			{ type: "remove" as const, item: { id: "1" } },
 		];
-		const result = filterSelectChanges(changes as unknown as NodeChange[]);
+		const result = filterSelectChanges(new NodeChangeset(changes as never)).toArray();
 		expect(result).toHaveLength(2);
 	});
 
 	it("should handle empty changes", () => {
-		expect(filterSelectChanges([])).toEqual([]);
+		expect(filterSelectChanges(new NodeChangeset([])).toArray()).toEqual([]);
 	});
 });
