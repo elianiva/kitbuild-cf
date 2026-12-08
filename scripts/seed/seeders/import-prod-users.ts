@@ -5,9 +5,8 @@ import { fileURLToPath } from "node:url";
 
 import { createClient } from "@libsql/client";
 import { inArray, notInArray } from "drizzle-orm";
-import { Effect, Layer, Logger, Redacted } from "effect";
+import { Config, Effect, Layer, Logger, Redacted } from "effect";
 
-import { ServerConfig } from "@/config";
 import { AppLayer } from "@/server/app-layer";
 import { Database } from "@/server/db/client";
 import {
@@ -41,10 +40,9 @@ function getSourceColumns(table: string): string[] {
 function importAll() {
 	return Effect.gen(function* () {
 		const db = yield* Database;
-		const config = yield* ServerConfig;
 		const client = createClient({
-			url: config.databaseUrl,
-			authToken: Redacted.value(config.dbAuthToken),
+			url: yield* Config.String("TURSO_DATABASE_URL"),
+			authToken: Redacted.value(yield* Config.Redacted("TURSO_AUTH_TOKEN")),
 		});
 
 		yield* Effect.log(`Importing from: ${SOURCE_DB}`);

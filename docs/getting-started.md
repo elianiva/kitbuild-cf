@@ -57,10 +57,10 @@ vp run db:reset     # Reset database
 
 ## Environment Variables
 
-| Variable             | Description                | Required             |
-| -------------------- | -------------------------- | -------------------- |
-| `TURSO_DATABASE_URL` | Turso database URL         | Yes                  |
-| `TURSO_AUTH_TOKEN`   | Turso auth token           | For remote DB        |
-| `BETTER_AUTH_SECRET` | Auth encryption secret     | Yes                  |
-| `BETTER_AUTH_URL`    | App URL for auth redirects | Yes                  |
-| `DATABASE_MODE`      | `remote` or `local`        | No (default: remote) |
+| Variable             | Description                | Required          |
+| -------------------- | -------------------------- | ----------------- |
+| `TURSO_DATABASE_URL` | SQLite file or Turso URL   | Local/remote mode |
+| `TURSO_AUTH_TOKEN`   | Turso auth token           | Remote mode only  |
+| `BETTER_AUTH_SECRET` | Auth encryption secret     | Yes               |
+| `BETTER_AUTH_URL`    | App URL for auth redirects | Yes               |
+| `DATABASE_MODE`      | `local`, `remote` or `d1`  | No (default: d1)  |
