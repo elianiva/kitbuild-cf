@@ -17,6 +17,7 @@
 		"db:generate": "drizzle-kit generate && cp drizzle/*.sql migrations/",
 		"db:migrate": "drizzle-kit migrate",
 		"db:seed": "tsx --env-file=.env scripts/seed/index.ts",
+		"db:seed:essential": "tsx --env-file=.env scripts/seed/essential.ts",
 		"db:seed:wri": "tsx --env-file=.env scripts/seed/wri-2026.ts",
 		"db:reset": "tsx --env-file=.env scripts/seed/reset.ts",
 		"db:reset:full": "tsx --env-file=.env scripts/seed/reset.ts full",
