@@ -9,7 +9,7 @@ export default defineConfig({
 		"*": "vp check --fix",
 	},
 	fmt: {
-		ignorePatterns: ["routeTree.gen.ts"],
+		ignorePatterns: ["routeTree.gen.ts", "worker-configuration.d.ts"],
 		tabWidth: 4,
 		useTabs: true,
 		sortImports: {},
@@ -53,7 +53,7 @@ export default defineConfig({
 		ignorePatterns: [],
 		options: {
 			typeAware: true,
-			typeCheck: true,
+			typeCheck: false,
 		},
 	},
 	resolve: {

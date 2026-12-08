@@ -90,8 +90,8 @@ export const getUserRpc = createServerFn()
 				Effect.withSpan("getUser"),
 				Effect.tapError(logRpcError("getUser")),
 				Effect.catchTags({ UserNotFoundError: () => Rpc.notFound("User") }),
-				Effect.catchAll(logAndReturnError("getUser")),
-				Effect.catchAllDefect(logAndReturnDefect("getUser")),
+				Effect.catch(logAndReturnError("getUser")),
+				Effect.catchDefect(logAndReturnDefect("getUser")),
 			),
 		),
 	);

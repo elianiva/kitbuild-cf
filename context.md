@@ -157,15 +157,15 @@ src/server/
 - `tsx scripts/seed/reset.ts` — DB reset
 - `vp fmt --write ./src/**/*` — Format (oxfmt)
 - `vp lint --fix ./src/**/*` — Lint
-- `tsgo --noEmit` — Typecheck
+- `tsc --noEmit` — Typecheck
 - `wrangler deploy` — Deploy to Cloudflare
 - `vpx shadcn@canary` — shadcn/ui add
 
 **Key Dependencies:**
 
 - **Framework:** TanStack Start (react-router, react-query, react-form), React 19
-- **Effect:** Effect 3.21, @effect/sql, @effect/sql-drizzle, @effect/sql-libsql, @effect/opentelemetry, @effect/vitest
-- **DB:** drizzle-orm 0.45, @libsql/client 0.17, drizzle-kit 0.31
+- **Effect:** Effect 4, @effect/sql-libsql, @effect/vitest (Drizzle bridge: `src/server/db/effect-drizzle.ts`)
+- **DB:** drizzle-orm 0.45, @libsql/client 0.18, drizzle-kit 0.31
 - **Auth:** better-auth 1.5.6
 - **UI:** Tailwind v4, shadcn/ui (radix-ui), base-ui, @xyflow/react (react-flow), framer-motion, recharts, @dnd-kit, tiptap (rich text), cmdk, sonner (toasts)
 - **Other:** date-fns, clsx, tailwind-merge, class-variance-authority, lucide-react, zod, jotai, papaparse, yaml, dagre
