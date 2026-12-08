@@ -1,56 +1,52 @@
-import { LibsqlClient } from "@effect/sql-libsql";
-import { Config, Effect, Layer } from "effect";
+import { createClient } from "@libsql/client";
+import { drizzle as drizzleD1 } from "drizzle-orm/d1";
+import { drizzle as drizzleLibsql } from "drizzle-orm/libsql";
+import { Config, Effect, Layer, Redacted } from "effect";
 
-import { ServerConfig } from "@/config";
+import { Database } from "./effect-drizzle";
 
-import * as SqliteDrizzle from "./effect-drizzle";
+// @libsql/client requires a scheme on the URL. Accept both `file:...` and bare
+// paths (normalized to `file:` URLs).
+const toLibsqlUrl = (databaseUrl: string) =>
+	/^[A-Za-z][A-Za-z.+-]*:/.test(databaseUrl) ? databaseUrl : `file:${databaseUrl}`;
 
-const SqlRemote = Layer.unwrap(
-	Effect.gen(function* () {
-		const config = yield* ServerConfig;
-		return LibsqlClient.layer({
-			url: config.databaseUrl,
-			authToken: config.dbAuthToken,
-			concurrency: 10,
-		});
-	}),
+const libsql = (url: string, authToken?: string) =>
+	Layer.effect(
+		Database,
+		Effect.sync(() => drizzleLibsql(createClient({ url, authToken }))),
+	);
+
+// Cloudflare D1, bound as `DB` (see alchemy.run.ts).
+const D1 = Layer.effect(
+	Database,
+	Effect.promise(() => import("cloudflare:workers")).pipe(
+		Effect.map(({ env }) => drizzleD1((env as unknown as { DB: D1Database }).DB)),
+	),
 );
 
-const SqlLocal = Layer.unwrap(
+// SQLite file (Docker, seed scripts) or a Turso database (export scripts).
+const Libsql = Layer.unwrap(
 	Effect.gen(function* () {
-		const databaseUrl = yield* Config.String("TURSO_DATABASE_URL");
-		// @libsql/client requires a scheme on the URL. Accept both `file:...`
-		// and bare paths (normalized to `file:` URLs).
-		const url = /^[A-Za-z][A-Za-z.+-]*:/.test(databaseUrl)
-			? databaseUrl
-			: `file:${databaseUrl}`;
-		return LibsqlClient.layer({ url });
-	}),
-);
-
-const SqlTest = LibsqlClient.layer({
-	url: "file:test.db",
-});
-
-const SqlLive = Layer.unwrap(
-	Effect.gen(function* () {
-		const mode = yield* Config.String("DATABASE_MODE").pipe(
-			Effect.orElseSucceed(() => "remote"),
+		const url = toLibsqlUrl(yield* Config.String("TURSO_DATABASE_URL"));
+		const authToken = yield* Config.Redacted("TURSO_AUTH_TOKEN").pipe(
+			Config.option,
+			Effect.map((token) =>
+				token._tag === "Some" ? Redacted.value(token.value) : undefined,
+			),
 		);
-		if (mode === "local") {
-			yield* Effect.log("Using local SQLite database");
-			return SqlLocal;
-		}
-		yield* Effect.log("Using remote Turso database");
-		// Libsql client handles connection internally, no layer-level retry needed
-		return SqlRemote;
+		return libsql(url, authToken || undefined);
 	}),
 );
 
-const DrizzleLive = SqliteDrizzle.layer.pipe(Layer.provide(SqlLive));
-const DrizzleTest = SqliteDrizzle.layer.pipe(Layer.provide(SqlTest));
+/** D1 inside a Worker; `DATABASE_MODE=local|remote` selects libsql instead. */
+export const DatabaseLive = Layer.unwrap(
+	Effect.gen(function* () {
+		const mode = yield* Config.String("DATABASE_MODE").pipe(Effect.orElseSucceed(() => "d1"));
+		yield* Effect.log(`Using ${mode === "d1" ? "Cloudflare D1" : `libsql (${mode})`} database`);
+		return mode === "d1" ? D1 : Libsql;
+	}),
+);
 
-export const DatabaseLive = Layer.mergeAll(SqlLive, DrizzleLive);
-export const DatabaseTest = Layer.mergeAll(SqlTest, DrizzleTest);
+export const DatabaseTest = libsql("file:test.db");
 
-export const Database = SqliteDrizzle.SqliteDrizzle;
+export { Database };

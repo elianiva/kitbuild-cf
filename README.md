@@ -11,7 +11,7 @@ KitBuild is a modern, researcher-friendly reimplementation of the KitBuild Conce
 The original system (operational since 2009) pioneered automatic diagnosis of concept maps for formative assessment. This reimplementation aims to:
 
 - Provide a cleaner, more accessible interface for researchers and educators. Everything is managed in a single place: pre-test, post-test, delayed-test, questionnaires — no external platforms like Google Forms needed.
-- Run on modern web infrastructure (Cloudflare Workers + Turso/LibSQL). No VPS required to deploy.
+- Run on modern web infrastructure (Cloudflare Workers + D1). No VPS required to deploy.
 
 All core assessment methods — automatic map diagnosis, kit generation algorithms, feedback frameworks — come directly from the original KitBuild research. This reimplementation **does not** introduce new pedagogical approaches; it reimplements the proven ones in a more maintainable, extensible form. All credits belong to the original researchers.
 
@@ -103,95 +103,46 @@ This project is using these tech stack, so check their respective documentations
 
 ## Deploying to Cloudflare Workers
 
+[Alchemy](https://alchemy.run) deploys the app: `alchemy.run.ts` declares the Worker, the D1 database and the custom domain. The R2 bucket `kitbuild-materials` is looked up, not managed, so a deploy never creates or deletes it.
+
 ### Prerequisites
 
-- [Cloudflare account](https://dash.cloudflare.com/sign-up)
-- [Turso database](https://turso.tech) (SQLite at the edge)
-- [Wrangler CLI](https://developers.cloudflare.com/workers/wrangler/install-and-update/) authenticated
+- A Cloudflare account and an API token that can edit Workers, D1 and R2
+- The R2 bucket `kitbuild-materials` (`wrangler r2 bucket create kitbuild-materials`)
 
-### 1. Create Turso Database
-
-```bash
-# Install Turso CLI
-curl -sSfL https://get.tur.so/install.sh | bash
-turso auth login
-
-# Create database
-turso db create kitbuild
-
-# Get connection details
-turso db show kitbuild --url
-turso db tokens create kitbuild
-```
-
-### 2. Configure Environment
-
-Create `.env`:
+### Local development
 
 ```bash
-DATABASE_MODE=remote
-TURSO_DATABASE_URL=libsql://your-db.turso.io
-TURSO_AUTH_TOKEN=your-turso-token
-BETTER_AUTH_SECRET=your-random-secret-min-32-chars
-BETTER_AUTH_URL=https://your-domain.com
-SITE_URL=https://your-domain.com
-VITE_SENTRY_DSN=https://your-sentry-dsn  # optional
+vp run dev    # alchemy dev: local Worker on http://localhost:5173 with a local D1
 ```
 
-### 3. Configure Wrangler
+### Deploy
 
-Edit `wrangler.json`:
+Pushes to `master` deploy through the `Deploy` job in `.github/workflows/ci.yml`. Set these in the repository's `production` environment:
 
-```json
-{
-	"name": "kitbuild",
-	"compatibility_date": "2025-09-02",
-	"compatibility_flags": ["nodejs_compat"],
-	"main": "@tanstack/react-start/server-entry",
-	"r2_buckets": [
-		{
-			"binding": "MATERIAL_IMAGES",
-			"bucket_name": "kitbuild-materials"
-		}
-	]
-}
-```
+| Name                    | Type   | Purpose                             |
+| ----------------------- | ------ | ----------------------------------- |
+| `CLOUDFLARE_ACCOUNT_ID` | var    | Account that owns the Worker and D1 |
+| `CLOUDFLARE_API_TOKEN`  | secret | Token Alchemy deploys with          |
+| `BETTER_AUTH_SECRET`    | secret | Session signing key (32+ chars)     |
 
-### 4. Create R2 Bucket & Deploy
+To deploy by hand, export the same variables and run `vp run deploy`.
 
-```bash
-# Create storage bucket
-wrangler r2 bucket create kitbuild-materials
+### Database migrations
 
-# Wipe local SQLite db file, then rerun migrations
-vp run db:wipe
-vp run db:migrate
-
-# Wipe remote Turso DB, then rerun migrations
-vp run db:wipe --force
-vp run db:migrate
-
-# Push database schema (remote Turso)
-export DATABASE_MODE=remote
-export TURSO_DATABASE_URL=libsql://your-db.turso.io
-export TURSO_AUTH_TOKEN=your-turso-token
-vpx drizzle-kit push
-
-# Deploy
-vp run deploy
-```
+The schema lives in `src/server/db/schema`. After changing it, run `vp run db:generate`. It writes drizzle-kit output to `drizzle/` and copies the SQL into `migrations/`, which Alchemy applies to D1 on the next deploy.
 
 ### Environment Reference
 
-| Variable             | Type       | Purpose                                   |
-| -------------------- | ---------- | ----------------------------------------- |
-| `DATABASE_MODE`      | env        | `remote` (Turso) or `local` (SQLite file) |
-| `TURSO_DATABASE_URL` | env        | Database connection string                |
-| `TURSO_AUTH_TOKEN`   | secret     | Turso authentication                      |
-| `BETTER_AUTH_SECRET` | secret     | Session signing key (32+ chars)           |
-| `BETTER_AUTH_URL`    | env        | Auth callback URL                         |
-| `SITE_URL`           | env        | Canonical site URL                        |
-| `MATERIAL_IMAGES`    | R2 binding | Image storage bucket                      |
+| Variable             | Type       | Purpose                                      |
+| -------------------- | ---------- | -------------------------------------------- |
+| `DB`                 | D1 binding | Application database                         |
+| `MATERIAL_IMAGES`    | R2 binding | Image storage bucket                         |
+| `BETTER_AUTH_SECRET` | secret     | Session signing key (32+ chars)              |
+| `BETTER_AUTH_URL`    | env        | Auth callback URL (set by `alchemy.run.ts`)  |
+| `SITE_URL`           | env        | Canonical site URL (set by `alchemy.run.ts`) |
+
+`DATABASE_MODE=local` (SQLite file) or `remote` (Turso) switches the app to libsql. The Docker deployment and the seed scripts use it.
 
 ---
 

@@ -1,24 +1,16 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "kitbuild",
-	"compatibility_date": "2026-01-01",
+	"compatibility_date": "2026-10-08",
 	"compatibility_flags": ["nodejs_compat"],
-	"workers_dev": true,
-	"preview_urls": true,
-	"observability": {
-		"logs": {
-			"enabled": true,
-			"invocation_logs": false
-		}
-	},
 	"main": "./src/server.ts",
-	"vars": {
-		"VITE_SENTRY_DSN": "https://5823410ade9efac97ee0a2281bb49bae@o4505224747352064.ingest.us.sentry.io/4510510883012608",
-		"VITE_APP_URL": "https://kb.elianiva.com",
-		"BETTER_AUTH_URL": "https://kb.elianiva.com",
-		"SITE_URL": "https://kb.elianiva.com",
-		"TURSO_DATABASE_URL": "libsql://kitbuild-prod-elianiva.aws-ap-northeast-1.turso.io"
-	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "kitbuild",
+			"database_id": "00000000-0000-0000-0000-000000000000"
+		}
+	],
 	"r2_buckets": [
 		{
 			"binding": "MATERIAL_IMAGES",
